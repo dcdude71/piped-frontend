@@ -53,6 +53,21 @@ jobs:
                       echo "changed=true" >> "$GITHUB_OUTPUT"
                   fi
 
+            # Built on the runner and packaged with Dockerfile.ci, like upstream's own CI
+            # (the plain Dockerfile needs corepack, which current node images no longer ship).
+            - uses: pnpm/action-setup@v6
+              if: github.event_name == 'push' || steps.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+              with:
+                  version: latest
+            - uses: actions/setup-node@v6
+              if: github.event_name == 'push' || steps.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+              with:
+                  node-version: lts/*
+                  cache: pnpm
+            - name: Build site
+              if: github.event_name == 'push' || steps.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+              run: pnpm install --frozen-lockfile && pnpm build && ./localizefonts.sh && mv dist/ dist-ci/
+
             - name: Image tag
               id: meta
               run: echo "sha=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
@@ -74,7 +89,7 @@ jobs:
               uses: docker/build-push-action@v7
               with:
                   context: .
-                  file: ./Dockerfile
+                  file: ./Dockerfile.ci
                   platforms: linux/amd64
                   push: true
                   tags: |
@@ -82,5 +97,4 @@ jobs:
                       ghcr.io/dcdude71/piped-frontend:${{ steps.meta.outputs.sha }}
                   labels: |
                       org.opencontainers.image.source=https://github.com/dcdude71/piped-frontend
-                  cache-from: type=gha
-                  cache-to: type=gha,mode=max
+                  
