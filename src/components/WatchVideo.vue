@@ -20,7 +20,11 @@
         <div v-show="!video.error" class="flex gap-5">
             <div class="min-w-0 flex-auto">
                 <Teleport defer to="#theaterModeSpot" :disabled="!theaterMode">
-                    <div class="flex flex-row">
+                    <div
+                        class="flex flex-row"
+                        :class="{ 'bg-black': theaterMode }"
+                        :style="{ '--player-offset': theaterMode ? '6rem' : '11rem' }"
+                    >
                         <keep-alive>
                             <VideoPlayer
                                 ref="videoPlayer"

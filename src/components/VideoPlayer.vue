@@ -2,12 +2,13 @@
     <div
         ref="container"
         data-shaka-player-container
-        class="relative flex max-h-screen w-full justify-center"
-        :class="{ 'max-h-[75vh] min-h-64 bg-black': !isEmbed }"
+        class="relative flex max-h-screen justify-center"
+        :class="isEmbed ? 'w-full' : 'player-fit min-h-64 bg-black'"
     >
         <video
             ref="videoEl"
             class="w-full"
+            :class="{ 'h-full object-contain': !isEmbed }"
             data-shaka-player
             :autoplay="shouldAutoPlay"
             :loop="selectedAutoLoop"

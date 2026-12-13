@@ -15,6 +15,20 @@
     --color-dark-900: #0f0f0f;
 }
 
+/* Keep the whole 16:9 player on screen: as wide as its column allows, but never taller
+   than the window minus --player-offset (the header plus what the watch page wants to
+   show under the player). Full screen fills the screen as before. */
+@utility player-fit {
+    aspect-ratio: 16 / 9;
+    width: min(100%, calc((100dvh - var(--player-offset, 10rem)) * 16 / 9));
+    margin-inline: auto;
+
+    &:fullscreen {
+        width: 100%;
+        aspect-ratio: auto;
+    }
+}
+
 @utility skip-segment-button {
     z-index: 1000;
     position: absolute;
