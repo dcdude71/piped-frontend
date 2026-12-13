@@ -1,26 +1,52 @@
 <template>
     <div
-        class="flex min-h-screen w-full flex-col bg-white px-[1vw] py-5 text-black antialiased dark:bg-dark-900 dark:text-white"
+        class="flex min-h-screen w-full flex-col bg-white text-black antialiased dark:bg-dark-900 dark:text-white"
         :class="[theme]"
     >
-        <div class="flex-1">
-            <NavBar />
-            <router-view v-slot="{ Component }">
-                <keep-alive :max="5">
-                    <component :is="Component" :key="$route.fullPath" />
-                </keep-alive>
-            </router-view>
-        </div>
+        <header
+            class="sticky top-0 z-40 bg-white/85 backdrop-blur-xl dark:bg-dark-900/85"
+            :class="{ 'border-b border-gray-200 dark:border-dark-400': !menuDocked }"
+        >
+            <NavBar @toggle-menu="toggleMenu" />
+        </header>
+        <div class="flex flex-1">
+            <SideBar
+                v-if="menuDocked"
+                class="sticky top-16 h-[calc(100dvh-4rem)] w-60 flex-none border-t dark:border-t-dark-400"
+            />
+            <div class="flex min-w-0 flex-1 flex-col px-[1vw] pt-3 pb-5">
+                <div class="flex-1">
+                    <router-view v-slot="{ Component }">
+                        <keep-alive :max="5">
+                            <component :is="Component" :key="$route.fullPath" />
+                        </keep-alive>
+                    </router-view>
+                </div>
 
-        <FooterComponent />
+                <FooterComponent />
+            </div>
+        </div>
+        <!-- On phones and on the watch page the menu opens over the page instead -->
+        <Transition name="drawer">
+            <div
+                v-if="drawerOpen && !menuDocked"
+                class="fixed inset-0 z-50 flex bg-black/50"
+                @click="drawerOpen = false"
+            >
+                <SideBar class="h-full w-64 shadow-2xl" @click.stop />
+            </div>
+        </Transition>
     </div>
 </template>
 
 <script setup>
-import { onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import NavBar from "./components/NavBar.vue";
+import SideBar from "./components/SideBar.vue";
+import { useRoute } from "vue-router";
+import { useMediaQuery } from "@vueuse/core";
 import FooterComponent from "./components/FooterComponent.vue";
-import { testLocalStorage, usePreferenceString } from "@/composables/usePreferences.js";
+import { testLocalStorage, usePreferenceBoolean, usePreferenceString } from "@/composables/usePreferences.js";
 import { getDefaultLanguage, TimeAgo, TimeAgoConfig } from "@/composables/useFormatting.js";
 import { fetchSubscriptions } from "@/composables/useSubscriptions.js";
 import { getChannelGroups, createOrUpdateChannelGroup } from "@/composables/useChannelGroups.js";
@@ -30,6 +56,25 @@ const darkModePreference = window.matchMedia("(prefers-color-scheme: dark)");
 const themePreference = usePreferenceString("theme", "dark");
 const localePreference = usePreferenceString("hl", "en");
 const theme = ref("dark");
+
+// Side menu: docked on wide screens (can be hidden, remembered), a drawer on phones and on
+// the watch page, where the video gets the whole width.
+const route = useRoute();
+const isWide = useMediaQuery("(min-width: 768px)");
+const menuPreference = usePreferenceBoolean("sideMenu", true);
+const drawerOpen = ref(false);
+const menuCanDock = computed(() => isWide.value && route.name !== "WatchVideo");
+const menuDocked = computed(() => menuCanDock.value && menuPreference.value);
+
+function toggleMenu() {
+    if (menuCanDock.value) menuPreference.value = !menuPreference.value;
+    else drawerOpen.value = !drawerOpen.value;
+}
+
+watch(
+    () => route.fullPath,
+    () => (drawerOpen.value = false),
+);
 
 function setTheme() {
     const themes = {
@@ -47,7 +92,7 @@ function setTheme() {
 }
 
 function changeTitleBarColor() {
-    const currentColor = { dark: "#0F0F0F", light: "#FFF" };
+    const currentColor = { dark: "#0B0B0D", light: "#FFF" };
     const themeColor = document.querySelector("meta[name='theme-color']");
     themeColor.setAttribute("content", currentColor[theme.value]);
 }
@@ -162,6 +207,16 @@ onBeforeUnmount(() => {
 <style>
 @reference "./app.css";
 
+.drawer-enter-active,
+.drawer-leave-active {
+    transition: opacity 0.2s ease;
+}
+
+.drawer-enter-from,
+.drawer-leave-to {
+    opacity: 0;
+}
+
 @layer base {
     h1,
     p,
@@ -241,13 +296,15 @@ onBeforeUnmount(() => {
     }
 
     h1 {
-        font-size: 3rem !important;
-        line-height: 1;
+        font-size: 2.125rem !important;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
     }
 
     h2 {
-        font-size: 1.875rem !important;
-        line-height: 2.25rem;
+        font-size: 1.375rem !important;
+        line-height: 1.75rem;
+        letter-spacing: -0.01em;
     }
 }
 </style>
