@@ -28,7 +28,9 @@ export function download(text, filename, mimeType) {
 }
 
 export function getHomePage() {
-    switch (getPreferenceString("homepage", "trending")) {
+    switch (getPreferenceString("homepage", "home")) {
+        case "home":
+            return "/home";
         case "trending":
             return "/trending";
         case "feed":

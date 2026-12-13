@@ -5,7 +5,12 @@ const routes = [
     {
         path: "/",
         name: "Home",
-        redirect: () => getHomePage() ?? "/trending",
+        redirect: () => getHomePage() ?? "/home",
+    },
+    {
+        path: "/home",
+        name: "HomePage",
+        component: () => import("../components/HomePage.vue"),
     },
     {
         path: "/trending",

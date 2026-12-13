@@ -43,6 +43,26 @@
     --color-muted: #a1a1a6;
 }
 
+/* Horizontal rows on the home page: 4.5 cards visible, scroll sideways for more. */
+@utility shelf {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(15rem, calc((100% - 4 * 1.25rem) / 4.5));
+    gap: 1.25rem;
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+
+    & > * {
+        scroll-snap-align: start;
+    }
+}
+
+@utility shelf-square {
+    grid-auto-columns: minmax(10rem, calc((100% - 6 * 1.25rem) / 6.5));
+}
+
 /* Current page in the side menu. */
 @utility side-active {
     font-weight: 600;

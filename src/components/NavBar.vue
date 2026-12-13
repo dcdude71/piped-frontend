@@ -15,7 +15,7 @@
                 <input
                     ref="videoSearch"
                     v-model="searchText"
-                    class="h-10 w-full rounded-full bg-gray-200 pr-10 pl-10 text-sm text-gray-700 placeholder:text-muted focus:outline-2 focus:outline-accent dark:bg-dark-400 dark:text-gray-200"
+                    class="h-10 w-full rounded-full bg-gray-200 px-10 text-sm text-gray-700 placeholder:text-muted focus:outline-2 focus:outline-accent dark:bg-dark-400 dark:text-gray-200"
                     type="text"
                     role="search"
                     :title="$t('actions.search')"

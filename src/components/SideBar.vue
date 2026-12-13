@@ -3,7 +3,7 @@
         :aria-label="$t('titles.menu', 'Menu')"
         class="flex flex-col gap-0.5 overflow-y-auto border-r border-gray-200 bg-gray-50 px-3 py-4 text-sm dark:border-dark-400 dark:bg-dark-800"
     >
-        <router-link to="/" :class="linkClass" exact-active-class="side-active">
+        <router-link to="/home" :class="linkClass" active-class="side-active">
             <i-fa6-solid-house class="w-5" />
             <span>{{ $t("titles.home", "Home") }}</span>
         </router-link>
@@ -27,7 +27,7 @@
         </router-link>
 
         <template v-if="channels.length > 0">
-            <div :class="headingClass" v-t="'titles.channels'" />
+            <div v-t="'titles.channels'" :class="headingClass" />
             <router-link
                 v-for="channel in shownChannels"
                 :key="channel.url"

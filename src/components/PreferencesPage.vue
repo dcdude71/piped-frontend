@@ -64,6 +64,7 @@
             class="h-8 w-auto bg-gray-300 text-gray-600 dark:bg-dark-400 dark:text-gray-400"
             @change="onChange($event)"
         >
+            <option value="home">{{ $t("titles.home", "Home") }}</option>
             <option v-t="'titles.trending'" value="trending" />
             <option v-t="'titles.feed'" value="feed" />
         </select>
@@ -519,7 +520,7 @@ const defaultQuality = usePreferenceNumber("quality", 0);
 const bufferingGoal = usePreferenceNumber("bufferGoal", 10);
 const countryMap = ref(CountryMapDefault);
 const countrySelected = usePreferenceString("region", "US");
-const defaultHomepage = usePreferenceString("homepage", "trending");
+const defaultHomepage = usePreferenceString("homepage", "home");
 const minimizeComments = usePreferenceBoolean("minimizeComments", false);
 const minimizeDescription = usePreferenceBoolean("minimizeDescription", true);
 const minimizeRecommendations = usePreferenceBoolean("minimizeRecommendations", false);
