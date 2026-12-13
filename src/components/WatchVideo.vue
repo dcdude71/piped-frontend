@@ -17,7 +17,7 @@
                 <i18n-t keypath="info.next_video_countdown">{{ counter }}</i18n-t>
             </ToastComponent>
         </Transition>
-        <div v-show="!video.error" class="flex gap-5">
+        <div v-show="!video.error" class="flex gap-8">
             <div class="min-w-0 flex-auto">
                 <Teleport defer to="#theaterModeSpot" :disabled="!theaterMode">
                     <div
@@ -37,20 +37,6 @@
                                 @navigate-next="navigateNext"
                             />
                         </keep-alive>
-                        <button
-                            v-if="!isMobile"
-                            :class="theaterMode ? '-ml-5' : '-mr-5'"
-                            class="z-10 text-white"
-                            @click="
-                                theaterMode = !theaterMode;
-                                setPreference('theaterMode', theaterMode);
-                            "
-                        >
-                            <div>
-                                <i-fa6-solid-chevron-left v-if="theaterMode" />
-                                <i-fa6-solid-chevron-right v-else />
-                            </div>
-                        </button>
                     </div>
                 </Teleport>
                 <div v-if="video && isMobile">
@@ -70,53 +56,52 @@
                     />
                 </div>
                 <!-- video title -->
-                <div class="mt-2 text-2xl font-bold wrap-break-word" v-text="video.title" />
-                <div class="my-3 flex flex-wrap">
-                    <!-- views / date -->
-                    <div class="flex flex-auto gap-2">
-                        <span v-t="{ path: 'video.views', args: { views: addCommas(video.views) } }" />
-                        <span> | </span>
-                        <span :title="new Date(video.uploadDate).toLocaleString()" v-text="uploadDate" />
-                    </div>
-                    <!-- Likes/dilikes -->
-                    <div class="flex gap-2">
-                        <template v-if="video.likes >= 0">
-                            <div class="flex items-center">
-                                <i-fa6-solid-thumbs-up />
-                                <strong class="ml-1" v-text="addCommas(video.likes)" />
-                            </div>
-                            <div class="flex items-center">
-                                <i-fa6-solid-thumbs-down />
-                                <strong class="ml-1" v-text="video.dislikes >= 0 ? addCommas(video.dislikes) : '?'" />
-                            </div>
-                        </template>
-                        <template v-if="video.likes < 0">
-                            <div>
-                                <strong v-t="'video.ratings_disabled'" />
-                            </div>
-                        </template>
-                    </div>
-                </div>
-                <!-- Channel info & options flex container -->
-                <div class="flex flex-wrap gap-1">
-                    <!-- Channel Image & Info -->
-                    <div class="flex items-center">
-                        <img
-                            loading="lazy"
-                            height="48"
-                            width="48"
-                            :src="video.uploaderAvatar"
-                            alt=""
-                            class="rounded-full"
+                <!-- Not an h1: the global h1 size is !important in the base layer and would override this. -->
+                <div
+                    role="heading"
+                    aria-level="1"
+                    class="mt-3 text-xl/snug font-semibold tracking-tight wrap-break-word md:text-2xl/snug"
+                    v-text="video.title"
+                />
+
+                <!-- Channel, subscribe and actions -->
+                <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-3">
+                    <div class="flex min-w-0 items-center gap-3">
+                        <router-link v-if="video.uploaderUrl" :to="video.uploaderUrl" class="shrink-0">
+                            <img loading="lazy" :src="video.uploaderAvatar" alt="" class="size-10 rounded-full" />
+                        </router-link>
+                        <div class="min-w-0">
+                            <router-link
+                                v-if="video.uploaderUrl"
+                                class="inline-flex max-w-full items-center gap-1 font-semibold"
+                                :to="video.uploaderUrl"
+                            >
+                                <span class="truncate" v-text="video.uploader" />
+                                <i-fa6-solid-circle-check
+                                    v-if="video.uploaderVerified"
+                                    class="size-3 shrink-0 text-muted"
+                                />
+                            </router-link>
+                            <div
+                                v-if="video.uploaderSubscriberCount >= 0"
+                                class="text-xs text-muted"
+                                v-text="
+                                    numberFormat(video.uploaderSubscriberCount) +
+                                    ' ' +
+                                    $t('info.subscribers', 'subscribers')
+                                "
+                            />
+                        </div>
+                        <button
+                            class="ml-1 shrink-0 cursor-pointer rounded-full px-4 py-2 text-sm font-semibold"
+                            :class="
+                                subscribed
+                                    ? 'bg-gray-200 text-gray-800 hover:bg-gray-300 dark:bg-dark-400 dark:text-gray-200 dark:hover:bg-dark-300'
+                                    : 'bg-gray-900 text-white hover:bg-gray-700 dark:bg-white dark:text-black dark:hover:bg-gray-200'
+                            "
+                            @click="subscribeHandler"
+                            v-text="$t('actions.' + (subscribed ? 'unsubscribe' : 'subscribe'))"
                         />
-                        <router-link
-                            v-if="video.uploaderUrl"
-                            class="ml-1.5 hover:text-red-500 focus:text-red-500 dark:hover:text-red-400 dark:focus:text-red-400"
-                            :to="video.uploaderUrl"
-                            >{{ video.uploader }}</router-link
-                        >
-                        <!-- Verified Badge -->
-                        <i-fa6-solid-check v-if="video.uploaderVerified" class="ml-1" />
                     </div>
                     <PlaylistAddModal
                         v-if="showModal"
@@ -132,193 +117,196 @@
                         :playlist-index="index"
                         @close="showShareModal = !showShareModal"
                     />
-                    <div class="ml-auto flex flex-wrap items-center gap-1">
-                        <!-- Subscribe Button -->
-                        <button
-                            class="inline-flex w-auto cursor-pointer items-center rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white focus:shadow-red-400 focus:outline-2 focus:outline-red-500 max-md:hidden max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-                            @click="downloadCurrentFrame"
+                    <div class="flex flex-wrap items-center gap-2 md:ml-auto">
+                        <span
+                            v-if="video.likes >= 0"
+                            class="inline-flex items-center gap-2 rounded-full bg-gray-200 px-3.5 py-2 text-sm font-medium text-gray-800 dark:bg-dark-400 dark:text-gray-200"
                         >
-                            <span>{{ $t("actions.download_frame") }}</span>
-                            <i-fa6-solid-download class="ml-1" />
+                            <i-fa6-solid-thumbs-up />
+                            <span v-text="numberFormat(video.likes)" />
+                            <span class="h-4 w-px bg-gray-400 dark:bg-dark-100" />
+                            <i-fa6-solid-thumbs-down />
+                            <span v-text="video.dislikes >= 0 ? numberFormat(video.dislikes) : '?'" />
+                        </span>
+                        <button
+                            class="inline-flex cursor-pointer items-center gap-2 rounded-full bg-gray-200 px-3.5 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 dark:bg-dark-400 dark:text-gray-200 dark:hover:bg-dark-300"
+                            @click="showShareModal = !showShareModal"
+                        >
+                            <i-fa6-solid-share />
+                            <span class="max-lg:hidden">{{ $t("actions.share") }}</span>
                         </button>
                         <button
-                            class="inline-flex w-auto cursor-pointer items-center rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white focus:shadow-red-400 focus:outline-2 focus:outline-red-500 max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
+                            class="inline-flex cursor-pointer items-center gap-2 rounded-full bg-gray-200 px-3.5 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 dark:bg-dark-400 dark:text-gray-200 dark:hover:bg-dark-300"
                             @click="showModal = !showModal"
                         >
-                            <span>{{ $t("actions.add_to_playlist") }}</span>
-                            <i-fa6-solid-circle-plus class="ml-1" />
+                            <i-fa6-solid-circle-plus />
+                            <span class="max-lg:hidden">{{ $t("actions.add_to_playlist") }}</span>
+                        </button>
+                        <router-link
+                            :to="toggleListenUrl"
+                            :aria-label="(isListening ? 'Watch ' : 'Listen to ') + video.title"
+                            :title="(isListening ? 'Watch ' : 'Listen to ') + video.title"
+                            class="inline-flex cursor-pointer items-center gap-2 rounded-full bg-gray-200 px-3.5 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 dark:bg-dark-400 dark:text-gray-200 dark:hover:bg-dark-300"
+                        >
+                            <i-fa6-solid-tv v-if="isListening" />
+                            <i-fa6-solid-headphones v-else />
+                        </router-link>
+                        <button
+                            v-if="!isMobile"
+                            class="inline-flex cursor-pointer items-center gap-2 rounded-full bg-gray-200 px-3.5 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 dark:bg-dark-400 dark:text-gray-200 dark:hover:bg-dark-300"
+                            :class="{ 'bg-gray-900! text-white! dark:bg-white! dark:text-black!': theaterMode }"
+                            :title="$t('actions.theater_mode', 'Theater mode')"
+                            @click="
+                                theaterMode = !theaterMode;
+                                setPreference('theaterMode', theaterMode);
+                            "
+                        >
+                            <i-fa6-solid-expand />
                         </button>
                         <button
-                            class="inline-flex w-auto cursor-pointer items-center rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white focus:shadow-red-400 focus:outline-2 focus:outline-red-500 max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-                            @click="subscribeHandler"
+                            class="inline-flex cursor-pointer items-center gap-2 rounded-full bg-gray-200 px-3.5 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 max-md:hidden dark:bg-dark-400 dark:text-gray-200 dark:hover:bg-dark-300"
+                            :title="$t('actions.download_frame')"
+                            @click="downloadCurrentFrame"
                         >
-                            <span>
-                                {{
-                                    $t("actions." + (subscribed ? "unsubscribe" : "subscribe")) +
-                                    " - " +
-                                    numberFormat(video.uploaderSubscriberCount)
-                                }}
-                            </span>
+                            <i-fa6-solid-download />
                         </button>
-                        <div class="flex flex-wrap items-center gap-1">
-                            <!-- RSS Feed button -->
-                            <a
-                                v-if="video.uploaderUrl"
-                                aria-label="RSS feed"
-                                title="RSS feed"
-                                role="button"
-                                :href="`${apiUrl()}/feed/unauthenticated/rss?channels=${video.uploaderUrl.split('/')[2]}`"
-                                target="_blank"
-                                class="inline-flex w-auto cursor-pointer items-center rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white focus:shadow-red-400 focus:outline-2 focus:outline-red-500 max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-                            >
-                                <i-fa6-solid-rss class="mx-1.5" />
-                            </a>
-                            <!-- Share Dialog -->
-                            <button
-                                class="inline-flex w-auto cursor-pointer items-center rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white focus:shadow-red-400 focus:outline-2 focus:outline-red-500 max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-                                @click="showShareModal = !showShareModal"
-                            >
-                                <strong class="max-lg:hidden">
-                                    <i18n-t keypath="actions.share" tag="span"></i18n-t>
-                                </strong>
-                                <i-fa6-solid-share class="mx-1.5" />
-                            </button>
-                            <!-- YouTube -->
-                            <WatchOnButton :link="youtubeVideoHref" />
-                            <!-- Odysee -->
-                            <WatchOnButton
-                                v-if="video.lbryId"
-                                :link="`https://odysee.com/${video.lbryId}`"
-                                platform="Odysee"
-                            />
-                            <!-- listen / watch toggle -->
-                            <router-link
-                                :to="toggleListenUrl"
-                                :aria-label="(isListening ? 'Watch ' : 'Listen to ') + video.title"
-                                :title="(isListening ? 'Watch ' : 'Listen to ') + video.title"
-                                class="inline-flex w-auto cursor-pointer items-center rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white focus:shadow-red-400 focus:outline-2 focus:outline-red-500 max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-                            >
-                                <span>
-                                    <i-fa6-solid-tv v-if="isListening" class="mx-1.5" />
-                                    <i-fa6-solid-headphones v-else class="mx-1.5" />
-                                </span>
-                            </router-link>
-                        </div>
+                        <a
+                            v-if="video.uploaderUrl"
+                            aria-label="RSS feed"
+                            title="RSS feed"
+                            role="button"
+                            :href="`${apiUrl()}/feed/unauthenticated/rss?channels=${video.uploaderUrl.split('/')[2]}`"
+                            target="_blank"
+                            class="inline-flex cursor-pointer items-center gap-2 rounded-full bg-gray-200 px-3.5 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 dark:bg-dark-400 dark:text-gray-200 dark:hover:bg-dark-300"
+                        >
+                            <i-fa6-solid-rss />
+                        </a>
+                        <WatchOnButton :link="youtubeVideoHref" />
+                        <WatchOnButton
+                            v-if="video.lbryId"
+                            :link="`https://odysee.com/${video.lbryId}`"
+                            platform="Odysee"
+                        />
                     </div>
                 </div>
-
-                <hr class="mb-2" />
 
                 <div
                     v-for="metaInfo in video?.metaInfo ?? []"
                     :key="metaInfo.title"
-                    class="my-3 inline-block w-auto cursor-default rounded-sm bg-gray-300 px-4 py-2 text-gray-600 dark:bg-dark-400 dark:text-gray-400"
+                    class="mt-4 rounded-xl border border-gray-200 px-4 py-3 text-sm text-muted dark:border-dark-400"
                 >
                     <span>{{ metaInfo.description ?? metaInfo.title }}</span>
                     <a v-for="(link, linkIndex) in metaInfo.urls" :key="linkIndex" :href="link" class="underline">{{
                         metaInfo.urlTexts[linkIndex]
                     }}</a>
-                    <br />
                 </div>
 
-                <button
-                    v-t="`actions.${showDesc ? 'minimize_description' : 'show_description'}`"
-                    class="mb-2 inline-block w-auto cursor-pointer rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white focus:shadow-red-400 focus:outline-2 focus:outline-red-500 max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-                    @click="showDesc = !showDesc"
-                />
-
-                <span
-                    v-show="video?.chapters?.length > 0"
-                    class="ml-2 inline-block w-auto cursor-default rounded-sm bg-gray-300 py-2 text-gray-600 max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400"
-                >
-                    <UiCheckbox id="showChapters" v-model="showChapters" />
-                    <label v-t="'actions.show_chapters'" class="ml-2" for="showChapters" />
-                </span>
-
-                <template v-if="showDesc">
-                    <!-- eslint-disable-next-line vue/no-v-html -->
-                    <div class="wrap-break-word [&_a]:underline [&_a]:brightness-75" v-html="purifiedDescription" />
-                    <br />
-
-                    <div
-                        v-if="sponsors && sponsors.segments"
-                        v-text="`${$t('video.sponsor_segments')}: ${sponsors.segments.length}`"
-                    />
-                    <div v-if="video.category" v-text="`${$t('video.category')}: ${video.category}`" />
-                    <div v-text="`${$t('video.license')}: ${video.license}`" />
-                    <div class="capitalize" v-text="`${$t('video.visibility')}: ${video.visibility}`" />
-
-                    <div v-if="video.tags" class="mt-2 flex flex-wrap gap-2">
-                        <router-link
-                            v-for="tag in video.tags"
-                            :key="tag"
-                            class="line-clamp-1 inline-block w-auto cursor-pointer rounded-sm bg-gray-300 px-2 py-1 text-gray-600 hover:bg-gray-500 hover:text-white focus:shadow-red-400 focus:outline-2 focus:outline-red-500 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-                            :to="`/results?search_query=${encodeURIComponent(tag)}`"
-                            >{{ tag }}</router-link
-                        >
+                <!-- Description box: collapsed to a few lines until opened -->
+                <div class="mt-4 rounded-xl bg-gray-100 p-4 text-sm dark:bg-dark-800">
+                    <div class="flex flex-wrap items-center gap-x-2 font-semibold">
+                        <span v-t="{ path: 'video.views', args: { views: addCommas(video.views) } }" />
+                        <span :title="new Date(video.uploadDate).toLocaleString()" v-text="uploadDate" />
+                        <span v-if="video.likes < 0" v-t="'video.ratings_disabled'" class="font-normal text-muted" />
                     </div>
-                </template>
+                    <!-- eslint-disable vue/no-v-html -->
+                    <div
+                        class="mt-2 wrap-break-word [&_a]:text-accent [&_a]:hover:underline"
+                        :class="{ 'line-clamp-3': !showDesc }"
+                        v-html="purifiedDescription"
+                    />
+                    <!-- eslint-enable vue/no-v-html -->
+                    <template v-if="showDesc">
+                        <div class="mt-4 flex flex-col gap-0.5 text-muted">
+                            <div
+                                v-if="sponsors && sponsors.segments"
+                                v-text="`${$t('video.sponsor_segments')}: ${sponsors.segments.length}`"
+                            />
+                            <div v-if="video.category" v-text="`${$t('video.category')}: ${video.category}`" />
+                            <div v-text="`${$t('video.license')}: ${video.license}`" />
+                            <div class="capitalize" v-text="`${$t('video.visibility')}: ${video.visibility}`" />
+                        </div>
+                        <div v-if="video.tags" class="mt-3 flex flex-wrap gap-2">
+                            <router-link
+                                v-for="tag in video.tags"
+                                :key="tag"
+                                class="line-clamp-1 rounded-full bg-gray-200 px-3 py-1 text-xs hover:bg-gray-300 dark:bg-dark-400 dark:hover:bg-dark-300"
+                                :to="`/results?search_query=${encodeURIComponent(tag)}`"
+                                >{{ tag }}</router-link
+                            >
+                        </div>
+                    </template>
+                    <div class="mt-3 flex flex-wrap items-center gap-4">
+                        <button
+                            v-t="`actions.${showDesc ? 'minimize_description' : 'show_description'}`"
+                            class="cursor-pointer font-semibold hover:underline"
+                            @click="showDesc = !showDesc"
+                        />
+                        <span v-show="video?.chapters?.length > 0" class="inline-flex items-center text-muted">
+                            <UiCheckbox id="showChapters" v-model="showChapters" />
+                            <label v-t="'actions.show_chapters'" class="ml-2" for="showChapters" />
+                        </span>
+                    </div>
+                </div>
 
-                <hr />
-
-                <label for="chkAutoLoop"><strong v-text="`${$t('actions.loop_this_video')}:`" /></label>
-                <UiCheckbox id="chkAutoLoop" v-model="selectedAutoLoop" class="ml-1.5" @change="onChange($event)" />
-                <br />
-                <label for="chkAutoPlay"><strong v-text="`${$t('actions.auto_play_next_video')}:`" /></label>
-                <select
-                    id="chkAutoPlay"
-                    v-model.number="selectedAutoPlay"
-                    class="ml-1.5 h-8 rounded-md bg-gray-300 px-2.5 text-gray-600 dark:bg-dark-400 dark:text-gray-400"
-                    @change="onChange($event)"
-                >
-                    <option v-t="'actions.never'" value="0" />
-                    <option v-t="'actions.playlists_only'" value="1" />
-                    <option v-t="'actions.always'" value="2" />
-                </select>
-
-                <hr />
-                <a
-                    v-t="`actions.${showRecs ? 'minimize_recommendations' : 'show_recommendations'}`"
-                    class="mb-2 inline-block w-auto cursor-pointer rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white focus:shadow-red-400 focus:outline-2 focus:outline-red-500 max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-                    @click="showRecs = !showRecs"
-                />
-                <div v-if="isMobile">
-                    <hr v-show="showRecs" />
-                    <div v-show="showRecs">
-                        <ContentItem
-                            v-for="related in video.relatedStreams"
+                <!-- Up next on phones and narrow windows (beside the video on wide ones) -->
+                <section v-if="isMobile" class="mt-6">
+                    <div class="mb-3 flex items-center justify-between">
+                        <h2 class="text-lg! font-semibold">{{ $t("video.up_next", "Up next") }}</h2>
+                        <button
+                            v-t="`actions.${showRecs ? 'minimize_recommendations' : 'show_recommendations'}`"
+                            class="cursor-pointer text-sm text-muted hover:underline"
+                            @click="showRecs = !showRecs"
+                        />
+                    </div>
+                    <div class="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
+                        <label class="inline-flex items-center gap-2">
+                            <span v-t="'actions.auto_play_next_video'" />
+                            <select
+                                id="chkAutoPlay"
+                                v-model.number="selectedAutoPlay"
+                                class="h-8 rounded-full bg-gray-200 px-3 text-gray-800 dark:bg-dark-400 dark:text-gray-200"
+                                @change="onChange($event)"
+                            >
+                                <option v-t="'actions.never'" value="0" />
+                                <option v-t="'actions.playlists_only'" value="1" />
+                                <option v-t="'actions.always'" value="2" />
+                            </select>
+                        </label>
+                        <label class="inline-flex items-center gap-2" for="chkAutoLoop">
+                            <UiCheckbox id="chkAutoLoop" v-model="selectedAutoLoop" @change="onChange($event)" />
+                            <span v-t="'actions.loop_this_video'" />
+                        </label>
+                    </div>
+                    <div v-show="showRecs" class="flex flex-col gap-3">
+                        <UpNextItem
+                            v-for="related in relatedVideos"
                             :key="related.url"
                             :item="related"
                             :prefer-listen="isListening"
-                            class="mb-4"
-                            height="94"
-                            width="168"
                         />
                     </div>
-                    <hr class="" />
-                </div>
+                </section>
 
-                <div class="flex flex-col">
-                    <div class="">
-                        <button
-                            v-if="!comments?.disabled"
-                            class="mb-2 inline-block w-auto cursor-pointer rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white focus:shadow-red-400 focus:outline-2 focus:outline-red-500 max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-                            @click="toggleCommentsVisibility"
-                            v-text="
-                                `${$t(
-                                    showComments ? 'actions.minimize_comments' : 'actions.show_comments',
-                                )} (${numberFormat(comments?.commentCount)})`
-                            "
-                        />
-                    </div>
-                    <div v-if="!showComments" class=""></div>
-                    <div v-else-if="!comments" class="">
+                <!-- Comments -->
+                <section class="mt-6 flex flex-col">
+                    <button
+                        v-if="!comments?.disabled"
+                        class="mb-3 inline-flex w-max cursor-pointer items-center gap-2 text-lg font-semibold"
+                        @click="toggleCommentsVisibility"
+                    >
+                        <span>{{ $t("comment.comments", "Comments") }}</span>
+                        <span class="text-sm font-normal text-muted" v-text="numberFormat(comments?.commentCount)" />
+                        <i-fa6-solid-chevron-up v-if="showComments" class="size-3 text-muted" />
+                        <i-fa6-solid-chevron-down v-else class="size-3 text-muted" />
+                    </button>
+                    <div v-if="!showComments"></div>
+                    <div v-else-if="!comments">
                         <p v-t="'comment.loading'" class="mt-8 text-center"></p>
                     </div>
-                    <div v-else-if="comments.disabled" class="">
+                    <div v-else-if="comments.disabled">
                         <p v-t="'comment.disabled'" class="mt-8 text-center"></p>
                     </div>
-                    <div v-else ref="commentsEl" class="">
+                    <div v-else ref="commentsEl">
                         <CommentItem
                             v-for="comment in comments.comments"
                             :key="comment.commentId"
@@ -328,9 +316,10 @@
                             :video-id="getVideoId()"
                         />
                     </div>
-                </div>
+                </section>
             </div>
-            <div v-if="video && showDesktopSidebar" class="w-96 flex-none">
+            <!-- Up next column -->
+            <aside v-if="video && !isMobile" class="w-100 flex-none" :class="{ 'pt-3': theaterMode }">
                 <ChaptersBar
                     v-if="video?.chapters?.length > 0 && showChapters"
                     :mobile-layout="isMobile"
@@ -345,19 +334,42 @@
                     :selected-index="index"
                     :prefer-listen="isListening"
                 />
-                <hr v-show="showRecs" />
-                <div v-show="showRecs">
-                    <ContentItem
-                        v-for="related in video.relatedStreams"
+                <div class="mb-3 flex items-center justify-between">
+                    <h2 class="text-lg! font-semibold">{{ $t("video.up_next", "Up next") }}</h2>
+                    <button
+                        v-t="`actions.${showRecs ? 'minimize_recommendations' : 'show_recommendations'}`"
+                        class="cursor-pointer text-xs text-muted hover:underline"
+                        @click="showRecs = !showRecs"
+                    />
+                </div>
+                <div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
+                    <label class="inline-flex items-center gap-2">
+                        <span v-t="'actions.auto_play_next_video'" />
+                        <select
+                            id="chkAutoPlay"
+                            v-model.number="selectedAutoPlay"
+                            class="h-7 rounded-full bg-gray-200 px-2.5 text-gray-800 dark:bg-dark-400 dark:text-gray-200"
+                            @change="onChange($event)"
+                        >
+                            <option v-t="'actions.never'" value="0" />
+                            <option v-t="'actions.playlists_only'" value="1" />
+                            <option v-t="'actions.always'" value="2" />
+                        </select>
+                    </label>
+                    <label class="inline-flex items-center gap-2" for="chkAutoLoop">
+                        <UiCheckbox id="chkAutoLoop" v-model="selectedAutoLoop" @change="onChange($event)" />
+                        <span v-t="'actions.loop_this_video'" />
+                    </label>
+                </div>
+                <div v-show="showRecs" class="flex flex-col gap-3">
+                    <UpNextItem
+                        v-for="related in relatedVideos"
                         :key="related.url"
                         :item="related"
                         :prefer-listen="isListening"
-                        class="mb-4"
-                        height="94"
-                        width="168"
                     />
                 </div>
-            </div>
+            </aside>
         </div>
     </LoadingIndicatorPage>
 </template>
@@ -366,7 +378,7 @@
 import { ref, computed, onMounted, onActivated, onDeactivated, onUnmounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import VideoPlayer from "./VideoPlayer.vue";
-import ContentItem from "./ContentItem.vue";
+import UpNextItem from "./UpNextItem.vue";
 import ErrorHandler from "./ErrorHandler.vue";
 import CommentItem from "./CommentItem.vue";
 import ChaptersBar from "./ChaptersBar.vue";
@@ -438,12 +450,8 @@ const selectedAutoPlayEnabled = computed(() => {
     return Number(selectedAutoPlay.value) >= 1;
 });
 
-const showDesktopSidebar = computed(() => {
-    return (
-        !isMobile.value &&
-        (showRecs.value || Boolean(playlist.value) || (video.value?.chapters?.length > 0 && showChapters.value))
-    );
-});
+// Up next lists videos only; mixes and channels in the related list are left out.
+const relatedVideos = computed(() => (video.value?.relatedStreams ?? []).filter(item => item.type === "stream"));
 
 const toggleListenUrl = computed(() => {
     const url = new URL(window.location.href);
