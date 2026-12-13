@@ -47,6 +47,7 @@ import { useRoute } from "vue-router";
 import { useMediaQuery } from "@vueuse/core";
 import FooterComponent from "./components/FooterComponent.vue";
 import { testLocalStorage, usePreferenceBoolean, usePreferenceString } from "@/composables/usePreferences.js";
+import { startPreferenceSync } from "@/composables/usePreferenceSync.js";
 import { getDefaultLanguage, TimeAgo, TimeAgoConfig } from "@/composables/useFormatting.js";
 import { fetchSubscriptions } from "@/composables/useSubscriptions.js";
 import { getChannelGroups, createOrUpdateChannelGroup } from "@/composables/useChannelGroups.js";
@@ -132,6 +133,7 @@ watch(
 );
 
 onMounted(() => {
+    startPreferenceSync();
     darkModePreference.addEventListener("change", handlePreferredColorSchemeChange);
 
     if ("indexedDB" in window) {

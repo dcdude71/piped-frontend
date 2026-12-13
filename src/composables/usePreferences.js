@@ -1,6 +1,8 @@
 import { StorageSerializers, useLocalStorage } from "@vueuse/core";
 
 const preferenceRefs = new Map();
+// How each preference is stored (string, boolean, number, json), to apply a raw value to a live ref.
+const preferenceKinds = new Map();
 
 export function testLocalStorage() {
     try {
@@ -15,8 +17,9 @@ function getQueryPreference(key) {
     return new URLSearchParams(window.location.search).get(key);
 }
 
-function getOrCreatePreferenceRef(key, createRef) {
+function getOrCreatePreferenceRef(key, createRef, kind) {
     if (preferenceRefs.has(key)) return preferenceRefs.get(key);
+    preferenceKinds.set(key, kind);
 
     const preferenceRef = createRef();
     preferenceRefs.set(key, preferenceRef);
@@ -32,11 +35,14 @@ function createPreferenceRefForValue(key, valueForTypeInference) {
 }
 
 export function usePreferenceString(key, defaultVal) {
-    const preferenceRef = getOrCreatePreferenceRef(key, () =>
-        useLocalStorage(key, defaultVal ?? null, {
-            serializer: StorageSerializers.any,
-            writeDefaults: false,
-        }),
+    const preferenceRef = getOrCreatePreferenceRef(
+        key,
+        () =>
+            useLocalStorage(key, defaultVal ?? null, {
+                serializer: StorageSerializers.any,
+                writeDefaults: false,
+            }),
+        "string",
     );
 
     const queryValue = getQueryPreference(key);
@@ -48,27 +54,36 @@ export function usePreferenceString(key, defaultVal) {
 }
 
 export function usePreferenceBoolean(key, defaultVal = false) {
-    return getOrCreatePreferenceRef(key, () =>
-        useLocalStorage(key, defaultVal, {
-            writeDefaults: false,
-        }),
+    return getOrCreatePreferenceRef(
+        key,
+        () =>
+            useLocalStorage(key, defaultVal, {
+                writeDefaults: false,
+            }),
+        "boolean",
     );
 }
 
 export function usePreferenceNumber(key, defaultVal = 0) {
-    return getOrCreatePreferenceRef(key, () =>
-        useLocalStorage(key, defaultVal, {
-            writeDefaults: false,
-        }),
+    return getOrCreatePreferenceRef(
+        key,
+        () =>
+            useLocalStorage(key, defaultVal, {
+                writeDefaults: false,
+            }),
+        "number",
     );
 }
 
 export function usePreferenceJSON(key, defaultVal) {
-    return getOrCreatePreferenceRef(key, () =>
-        useLocalStorage(key, defaultVal ?? null, {
-            serializer: StorageSerializers.object,
-            writeDefaults: false,
-        }),
+    return getOrCreatePreferenceRef(
+        key,
+        () =>
+            useLocalStorage(key, defaultVal ?? null, {
+                serializer: StorageSerializers.object,
+                writeDefaults: false,
+            }),
+        "json",
     );
 }
 
@@ -160,4 +175,29 @@ export function getPreferenceJSON(key, defaultVal) {
     }
 
     return defaultVal;
+}
+
+// Writes a preference as the raw text localStorage holds, updating the live ref (and so the page) if there is one.
+export function setRawPreference(key, raw) {
+    if (localStorage.getItem(key) === raw) return;
+    localStorage.setItem(key, raw);
+    const preferenceRef = preferenceRefs.get(key);
+    if (!preferenceRef) return;
+    switch (preferenceKinds.get(key)) {
+        case "boolean":
+            preferenceRef.value = raw === "true";
+            break;
+        case "number":
+            preferenceRef.value = Number(raw);
+            break;
+        case "json":
+            try {
+                preferenceRef.value = JSON.parse(raw);
+            } catch {
+                /* keep the current value */
+            }
+            break;
+        default:
+            preferenceRef.value = raw;
+    }
 }
