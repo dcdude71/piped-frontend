@@ -24,10 +24,7 @@
         </i18n-t>
     </div>
 
-    <LoadingIndicatorPage
-        :show-content="Boolean(results != null && results.items?.length)"
-        class="mx-2 grid grid-cols-1 gap-y-5 max-md:gap-x-3 sm:mx-0 sm:grid-cols-2 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4 xl:grid-cols-5"
-    >
+    <LoadingIndicatorPage :show-content="Boolean(results != null && results.items?.length)" class="video-grid">
         <template v-for="result in results.items" :key="result.url">
             <ContentItem :item="result" height="94" width="168" />
         </template>

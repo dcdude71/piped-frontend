@@ -1,52 +1,38 @@
 <template>
-    <div class="flex flex-col justify-between">
-        <router-link
-            :to="item.url"
-            class="font-bold hover:text-red-500 focus:text-red-500 dark:hover:text-red-400 dark:focus:text-red-400"
-        >
-            <div class="my-4 flex justify-center">
-                <img loading="lazy" class="aspect-square w-[50%] rounded-full" :src="item.thumbnail" />
+    <div class="group flex flex-col items-center text-center">
+        <router-link :to="item.url" class="flex w-full flex-col items-center gap-3">
+            <div class="mt-2 aspect-square w-1/2 overflow-hidden rounded-full bg-dark-700 shadow-lg shadow-black/30">
+                <img
+                    loading="lazy"
+                    class="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    :src="item.thumbnail"
+                    alt=""
+                />
             </div>
-            <p class="line-clamp-2 leading-tight">
-                <span v-text="item.name" />
-                <i-fa6-solid-check v-if="item.verified" class="ml-1.5" />
+            <p class="inline-flex max-w-full items-center gap-1 text-sm font-semibold">
+                <span class="line-clamp-2" v-text="item.name" />
+                <i-fa6-solid-circle-check v-if="item.verified" class="size-3 shrink-0 text-muted" />
             </p>
         </router-link>
-        <p
-            v-if="item.description"
-            class="line-clamp-2 pt-1 text-sm text-gray-600 dark:text-gray-400"
-            v-text="item.description"
-        />
-        <router-link
-            v-if="item.uploaderUrl"
-            class="mt-1 line-clamp-1 block text-sm underline decoration-dark-400 hover:text-dark-400 focus:text-dark-400 dark:text-gray-300 dark:decoration-dark-100 dark:hover:text-gray-400"
-            :to="item.uploaderUrl"
-        >
-            <p class="leading-tight">
-                <span v-text="item.uploader" />
-                <i-fa6-solid-check v-if="item.uploaderVerified" class="ml-1.5" />
-            </p>
-        </router-link>
-
-        <a
-            v-if="item.uploaderName"
-            class="mt-1 line-clamp-1 block text-sm hover:text-red-500 focus:text-red-500 dark:text-gray-300 dark:hover:text-red-400 dark:focus:text-red-400"
-            v-text="item.uploaderName"
-        />
-        <template v-if="item.videos >= 0">
-            <strong
-                class="mt-1 text-sm text-gray-800 dark:text-gray-200"
-                v-text="`${item.videos} ${$t('video.videos')}`"
+        <div class="text-xs text-muted">
+            <span
+                v-if="item.subscribers >= 0"
+                v-text="numberFormat(item.subscribers) + ' ' + $t('info.subscribers', 'subscribers')"
             />
-        </template>
-
+            <template v-if="item.subscribers >= 0 && item.videos >= 0"> · </template>
+            <span v-if="item.videos >= 0" v-text="`${item.videos} ${$t('video.videos')}`" />
+        </div>
+        <p v-if="item.description" class="mt-1 line-clamp-2 text-xs text-muted" v-text="item.description" />
         <button
             v-if="subscribed != null"
-            class="mt-2 inline-block w-max cursor-pointer rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white focus:shadow-red-400 focus:outline-2 focus:outline-red-500 max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-            @click="subscribeHandler"
-            v-text="
-                $t('actions.' + (subscribed ? 'unsubscribe' : 'subscribe')) + ' - ' + numberFormat(item.subscribers)
+            class="mt-3 cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold"
+            :class="
+                subscribed
+                    ? 'bg-gray-200 text-gray-700 hover:bg-gray-300 dark:bg-dark-400 dark:text-gray-200 dark:hover:bg-dark-300'
+                    : 'bg-gray-900 text-white hover:bg-gray-700 dark:bg-white dark:text-black dark:hover:bg-gray-200'
             "
+            @click="subscribeHandler"
+            v-text="$t('actions.' + (subscribed ? 'unsubscribe' : 'subscribe'))"
         />
     </div>
 </template>

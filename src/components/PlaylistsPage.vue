@@ -30,9 +30,7 @@
         </div>
     </div>
 
-    <div
-        class="mx-2 grid grid-cols-1 gap-y-5 max-md:gap-x-3 sm:mx-0 sm:grid-cols-2 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4 xl:grid-cols-5"
-    >
+    <div class="video-grid">
         <div v-for="playlist in playlists" :key="playlist.id">
             <router-link :to="`/playlist?list=${playlist.id}`">
                 <img class="w-full" :src="playlist.thumbnail" alt="thumbnail" />
@@ -92,10 +90,7 @@
 
     <h2 v-t="'titles.bookmarks'" class="my-4 font-bold" />
 
-    <div
-        v-if="bookmarks"
-        class="mx-2 grid grid-cols-1 gap-y-5 max-md:gap-x-3 sm:mx-0 sm:grid-cols-2 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4 xl:grid-cols-5"
-    >
+    <div v-if="bookmarks" class="video-grid">
         <router-link
             v-for="(playlist, index) in bookmarks"
             :key="playlist.playlistId"

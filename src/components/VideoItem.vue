@@ -1,7 +1,7 @@
 <template>
-    <div v-if="showVideo" class="flex flex-col justify-between">
+    <div v-if="showVideo" class="group flex flex-col">
         <router-link
-            class="inline-block w-full hover:text-red-500 focus:text-red-500 dark:hover:text-red-400 dark:focus:text-red-400"
+            class="flex flex-col gap-2"
             :to="{
                 path: '/watch',
                 query: {
@@ -13,47 +13,25 @@
             }"
         >
             <VideoThumbnail :item="item" />
-
-            <div>
-                <p
-                    class="line-clamp-2 pt-2 leading-tight font-bold hover:text-red-500 focus:text-red-500 dark:hover:text-red-400 dark:focus:text-red-400"
-                    :title="title"
-                    v-text="title"
-                />
-            </div>
+            <p class="line-clamp-2 text-sm/snug font-medium" :title="title" v-text="title" />
         </router-link>
 
-        <div class="flex items-start pt-1">
-            <router-link :to="item.uploaderUrl">
-                <img
-                    v-if="item.uploaderAvatar"
-                    loading="lazy"
-                    :src="item.uploaderAvatar"
-                    class="mt-0.5 mr-0.5 size-8 shrink-0 rounded-full"
-                    width="68"
-                    height="68"
-                />
-            </router-link>
-
-            <div class="min-w-0 flex-1 px-2">
+        <div class="flex items-start gap-2 pt-1">
+            <div class="min-w-0 flex-1 text-xs text-muted">
                 <router-link
                     v-if="item.uploaderUrl && item.uploaderName && !hideChannel"
-                    class="inline-flex max-w-full items-center gap-1 text-sm/tight underline decoration-dark-400 hover:text-dark-400 focus:text-dark-400 dark:text-gray-300 dark:decoration-dark-100 dark:hover:text-gray-400 dark:hover:underline dark:hover:decoration-gray-400"
+                    class="inline-flex max-w-full items-center gap-1 hover:text-gray-900 dark:hover:text-white"
                     :to="item.uploaderUrl"
                     :title="item.uploaderName"
                 >
                     <span class="truncate" v-text="item.uploaderName" />
-                    <i-fa6-solid-check v-if="item.uploaderVerified" class="shrink-0" />
+                    <i-fa6-solid-circle-check v-if="item.uploaderVerified" class="size-3 shrink-0" />
                 </router-link>
-
-                <div
-                    v-if="item.views >= 0 || item.uploadedDate"
-                    class="mt-1 flex flex-wrap items-center gap-x-1 text-xs font-normal text-gray-600 dark:text-gray-400"
-                >
-                    <span v-if="item.views >= 0" class="inline-flex items-center gap-1">
-                        <i-fa6-solid-eye class="shrink-0" />
-                        <span v-text="`${numberFormat(item.views)} •`" />
-                    </span>
+                <div v-if="item.views >= 0 || item.uploaded > 0 || item.uploadedDate" class="truncate">
+                    <template v-if="item.views >= 0">{{
+                        $t("video.views", { views: numberFormat(item.views) })
+                    }}</template>
+                    <template v-if="item.views >= 0 && (item.uploaded > 0 || item.uploadedDate)"> · </template>
                     <span
                         v-if="item.uploaded > 0"
                         :title="new Date(item.uploaded).toLocaleString()"
@@ -63,7 +41,10 @@
                 </div>
             </div>
 
-            <div class="ml-1 flex shrink-0 items-center gap-2.5 pt-0.5">
+            <!-- Actions: on hover with a mouse, always shown on touch screens -->
+            <div
+                class="flex shrink-0 items-center gap-3 pt-0.5 text-xs text-muted transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 *:hover:text-gray-900 dark:*:hover:text-white pointer-fine:opacity-0"
+            >
                 <router-link
                     :to="{
                         path: '/watch',

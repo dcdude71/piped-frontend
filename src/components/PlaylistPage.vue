@@ -58,9 +58,7 @@
 
         <hr />
 
-        <div
-            class="mx-2 grid grid-cols-1 gap-y-5 max-md:gap-x-3 sm:mx-0 sm:grid-cols-2 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4 xl:grid-cols-5"
-        >
+        <div class="video-grid">
             <VideoItem
                 v-for="(video, index) in playlist.relatedStreams"
                 :key="video.url"
