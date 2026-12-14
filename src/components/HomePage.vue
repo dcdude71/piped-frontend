@@ -50,29 +50,16 @@
         <section v-if="resume.length > 0" class="flex flex-col gap-3">
             <h2 class="text-xl! font-semibold">{{ $t("titles.continue_watching", "Continue watching") }}</h2>
             <div class="shelf">
-                <router-link
+                <PosterCard
                     v-for="video in resume"
                     :key="video.url"
                     :to="video.url + '&t=' + Math.floor(video.currentTime)"
-                    class="group flex flex-col gap-2"
-                >
-                    <div class="relative aspect-video overflow-hidden rounded-xl bg-dark-700">
-                        <img
-                            :src="video.thumbnail"
-                            alt=""
-                            loading="lazy"
-                            class="size-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        />
-                        <div class="absolute inset-x-0 bottom-0 h-1 bg-white/25">
-                            <div class="h-1 bg-accent" :style="{ width: video.progress + '%' }" />
-                        </div>
-                    </div>
-                    <div class="line-clamp-2 text-sm/snug font-medium" v-text="video.title" />
-                    <div class="-mt-1 truncate text-xs text-muted">
-                        {{ video.uploaderName }} ·
-                        {{ $t("info.time_left", { time: timeFormat(video.left) }, timeFormat(video.left) + " left") }}
-                    </div>
-                </router-link>
+                    :thumbnail="video.thumbnail"
+                    :title="video.title"
+                    :eyebrow="video.uploaderName"
+                    :meta="$t('info.time_left', { time: timeFormat(video.left) }, timeFormat(video.left) + ' left')"
+                    :progress="video.progress"
+                />
             </div>
         </section>
 
@@ -85,26 +72,19 @@
                 </router-link>
             </div>
             <div class="shelf">
-                <router-link v-for="video in latest" :key="video.url" :to="video.url" class="group flex flex-col gap-2">
-                    <div class="relative aspect-video overflow-hidden rounded-xl bg-dark-700">
-                        <img
-                            :src="video.thumbnail"
-                            alt=""
-                            loading="lazy"
-                            class="size-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        />
-                        <span
-                            v-if="video.duration > 0"
-                            class="absolute right-2 bottom-2 rounded-sm bg-black/75 px-1.5 py-0.5 text-[11px] font-semibold text-white"
-                            v-text="timeFormat(video.duration)"
-                        />
-                    </div>
-                    <div class="line-clamp-2 text-sm/snug font-medium" v-text="video.title" />
-                    <div class="-mt-1 truncate text-xs text-muted">
-                        {{ video.uploaderName
-                        }}<template v-if="video.uploaded > 0"> · {{ timeAgo(video.uploaded) }}</template>
-                    </div>
-                </router-link>
+                <PosterCard
+                    v-for="video in latest"
+                    :key="video.url"
+                    :to="video.url"
+                    :thumbnail="video.thumbnail"
+                    :title="video.title"
+                    :eyebrow="video.uploaderName"
+                    :meta="
+                        [timeFormat(video.duration), video.uploaded > 0 ? timeAgo(video.uploaded) : null]
+                            .filter(Boolean)
+                            .join(' · ')
+                    "
+                />
             </div>
         </section>
 
@@ -164,6 +144,7 @@
 </template>
 
 <script setup>
+import PosterCard from "./PosterCard.vue";
 import { computed, onActivated, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { fetchFeed } from "@/composables/useSubscriptions.js";

@@ -1,111 +1,102 @@
 <template>
-    <div v-if="showVideo" class="group flex flex-col">
-        <router-link
-            class="flex flex-col gap-2"
-            :to="{
-                path: '/watch',
-                query: {
-                    v: item.url.substr(-11),
-                    ...(playlistId && { list: playlistId }),
-                    ...(index >= 0 && { index: index + 1 }),
-                    ...(preferListen && { listen: 1 }),
-                },
-            }"
+    <div v-if="showVideo">
+        <PosterCard
+            :to="watchLink(preferListen)"
+            :thumbnail="item.thumbnail"
+            :title="title"
+            :dim="item.watched"
+            :progress="item.watched && item.duration > 0 ? (item.currentTime / item.duration) * 100 : null"
         >
-            <VideoThumbnail :item="item" />
-            <p class="line-clamp-2 text-sm/snug font-medium" :title="title" v-text="title" />
-        </router-link>
+            <template #badges-left>
+                <span v-if="item.isShort" v-t="'video.shorts'" class="badge bg-accent" />
+                <span v-if="item.watched" v-t="'video.watched'" class="badge bg-black/70" />
+            </template>
+            <template #badges-right>
+                <i18n-t
+                    v-if="!(item.duration > 0) && !item.isShort"
+                    keypath="video.live"
+                    tag="span"
+                    class="inline-flex items-center gap-1 badge bg-accent"
+                >
+                    <i-fa6-solid-tower-broadcast class="w-3" />
+                </i18n-t>
+            </template>
 
-        <div class="flex items-start gap-2 pt-1">
-            <div class="min-w-0 flex-1 text-xs text-muted">
+            <template v-if="item.uploaderName && !hideChannel" #eyebrow>
                 <router-link
-                    v-if="item.uploaderUrl && item.uploaderName && !hideChannel"
-                    class="inline-flex max-w-full items-center gap-1 hover:text-gray-900 dark:hover:text-white"
+                    v-if="item.uploaderUrl"
+                    class="pointer-events-auto relative inline-flex max-w-full items-center gap-1 hover:text-white"
                     :to="item.uploaderUrl"
                     :title="item.uploaderName"
                 >
                     <span class="truncate" v-text="item.uploaderName" />
-                    <i-fa6-solid-circle-check v-if="item.uploaderVerified" class="size-3 shrink-0" />
+                    <i-fa6-solid-circle-check v-if="item.uploaderVerified" class="size-2.5 shrink-0" />
                 </router-link>
-                <div v-if="item.views >= 0 || item.uploaded > 0 || item.uploadedDate" class="truncate">
-                    <template v-if="item.views >= 0">{{
-                        $t("video.views", { views: numberFormat(item.views) })
-                    }}</template>
-                    <template v-if="item.views >= 0 && (item.uploaded > 0 || item.uploadedDate)"> · </template>
-                    <span
-                        v-if="item.uploaded > 0"
-                        :title="new Date(item.uploaded).toLocaleString()"
-                        v-text="timeAgo(item.uploaded)"
-                    />
-                    <span v-else-if="item.uploadedDate" v-text="item.uploadedDate" />
-                </div>
-            </div>
+                <span v-else v-text="item.uploaderName" />
+            </template>
+
+            <template #meta>{{ meta }}</template>
 
             <!-- Actions: on hover with a mouse, always shown on touch screens -->
-            <div
-                class="flex shrink-0 items-center gap-3 pt-0.5 text-xs text-muted transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 *:hover:text-gray-900 dark:*:hover:text-white pointer-fine:opacity-0"
-            >
-                <router-link
-                    :to="{
-                        path: '/watch',
-                        query: {
-                            v: item.url.substr(-11),
-                            ...(playlistId && { list: playlistId }),
-                            ...(index >= 0 && { index: index + 1 }),
-                            ...(!preferListen && { listen: 1 }),
-                        },
-                    }"
-                    :aria-label="preferListen ? title : 'Listen to ' + title"
-                    :title="preferListen ? title : 'Listen to ' + title"
+            <template #actions>
+                <div
+                    class="pointer-events-auto relative flex shrink-0 items-center gap-3 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 *:hover:text-white pointer-fine:opacity-0"
                 >
-                    <i-fa6-solid-tv v-if="preferListen" />
-                    <i-fa6-solid-headphones v-else />
-                </router-link>
-                <button :title="$t('actions.add_to_playlist')" @click="showPlaylistModal = !showPlaylistModal">
-                    <i-fa6-solid-circle-plus />
-                </button>
-                <button :title="$t('actions.share')" @click="showShareModal = !showShareModal">
-                    <i-fa6-solid-share />
-                </button>
-                <button
-                    v-if="admin"
-                    ref="removeButton"
-                    :title="$t('actions.remove_from_playlist')"
-                    @click="showConfirmRemove = true"
-                >
-                    <i-fa6-solid-circle-minus />
-                </button>
-                <button
-                    v-if="showMarkOnWatched && isFeed"
-                    ref="watchButton"
-                    @click="toggleWatched(item.url.substr(-11))"
-                >
-                    <i-fa6-solid-eye-slash
-                        v-if="item.watched && item.currentTime > item.duration * 0.9"
-                        :title="$t('actions.mark_as_unwatched')"
-                    />
-                    <i-fa6-solid-eye v-else :title="$t('actions.mark_as_watched')" />
-                </button>
-                <ConfirmModal
-                    v-if="showConfirmRemove"
-                    :message="$t('actions.delete_playlist_video_confirm')"
-                    @close="showConfirmRemove = false"
-                    @confirm="removeVideo(item.url.substr(-11))"
-                />
-                <PlaylistAddModal
-                    v-if="showPlaylistModal"
-                    :video-id="item.url.substr(-11)"
-                    :video-info="item"
-                    @close="showPlaylistModal = false"
-                />
-                <ShareModal
-                    v-if="showShareModal"
-                    :video-id="item.url.substr(-11)"
-                    :current-time="0"
-                    @close="showShareModal = false"
-                />
-            </div>
-        </div>
+                    <router-link
+                        :to="watchLink(!preferListen)"
+                        :aria-label="preferListen ? title : 'Listen to ' + title"
+                        :title="preferListen ? title : 'Listen to ' + title"
+                    >
+                        <i-fa6-solid-tv v-if="preferListen" />
+                        <i-fa6-solid-headphones v-else />
+                    </router-link>
+                    <button :title="$t('actions.add_to_playlist')" @click="showPlaylistModal = !showPlaylistModal">
+                        <i-fa6-solid-circle-plus />
+                    </button>
+                    <button :title="$t('actions.share')" @click="showShareModal = !showShareModal">
+                        <i-fa6-solid-share />
+                    </button>
+                    <button
+                        v-if="admin"
+                        ref="removeButton"
+                        :title="$t('actions.remove_from_playlist')"
+                        @click="showConfirmRemove = true"
+                    >
+                        <i-fa6-solid-circle-minus />
+                    </button>
+                    <button
+                        v-if="showMarkOnWatched && isFeed"
+                        ref="watchButton"
+                        @click="toggleWatched(item.url.substr(-11))"
+                    >
+                        <i-fa6-solid-eye-slash
+                            v-if="item.watched && item.currentTime > item.duration * 0.9"
+                            :title="$t('actions.mark_as_unwatched')"
+                        />
+                        <i-fa6-solid-eye v-else :title="$t('actions.mark_as_watched')" />
+                    </button>
+                </div>
+            </template>
+        </PosterCard>
+
+        <ConfirmModal
+            v-if="showConfirmRemove"
+            :message="$t('actions.delete_playlist_video_confirm')"
+            @close="showConfirmRemove = false"
+            @confirm="removeVideo(item.url.substr(-11))"
+        />
+        <PlaylistAddModal
+            v-if="showPlaylistModal"
+            :video-id="item.url.substr(-11)"
+            :video-info="item"
+            @close="showPlaylistModal = false"
+        />
+        <ShareModal
+            v-if="showShareModal"
+            :video-id="item.url.substr(-11)"
+            :current-time="0"
+            @close="showShareModal = false"
+        />
     </div>
 </template>
 
@@ -114,8 +105,9 @@ import { ref, computed, onMounted } from "vue";
 import PlaylistAddModal from "./PlaylistAddModal.vue";
 import ShareModal from "./ShareModal.vue";
 import ConfirmModal from "./ConfirmModal.vue";
-import VideoThumbnail from "./VideoThumbnail.vue";
-import { numberFormat, timeAgo } from "@/composables/useFormatting.js";
+import PosterCard from "./PosterCard.vue";
+import { numberFormat, timeAgo, timeFormat } from "@/composables/useFormatting.js";
+import { useI18n } from "vue-i18n";
 import { getPreferenceBoolean } from "@/composables/usePreferences.js";
 import { removeVideoFromPlaylist } from "@/composables/usePlaylists.js";
 
@@ -147,6 +139,30 @@ const showShareModal = ref(false);
 const showVideo = ref(true);
 const showConfirmRemove = ref(false);
 const showMarkOnWatched = ref(false);
+
+const { t } = useI18n();
+
+function watchLink(listen) {
+    return {
+        path: "/watch",
+        query: {
+            v: props.item.url.substr(-11),
+            ...(props.playlistId && { list: props.playlistId }),
+            ...(props.index >= 0 && { index: props.index + 1 }),
+            ...(listen && { listen: 1 }),
+        },
+    };
+}
+
+// "12:34 · 1.2M views · 3 days ago"
+const meta = computed(() => {
+    const parts = [];
+    if (props.item.duration > 0) parts.push(timeFormat(props.item.duration));
+    if (props.item.views >= 0) parts.push(t("video.views", { views: numberFormat(props.item.views) }));
+    if (props.item.uploaded > 0) parts.push(timeAgo(props.item.uploaded));
+    else if (props.item.uploadedDate) parts.push(props.item.uploadedDate);
+    return parts.join(" · ");
+});
 
 const title = computed(() => {
     return props.item.dearrow?.titles[0]?.title ?? props.item.title;

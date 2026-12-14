@@ -1,39 +1,33 @@
 <template>
-    <div class="group flex flex-col">
-        <router-link :to="props.item.url" class="flex flex-col gap-2">
-            <div class="relative aspect-video overflow-hidden rounded-xl bg-dark-700">
-                <img
-                    loading="lazy"
-                    class="size-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    :src="props.item.thumbnail"
-                    alt=""
-                />
-                <span
-                    v-if="props.item.videos >= 0"
-                    class="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-sm bg-black/75 px-1.5 py-0.5 text-[11px] font-semibold text-white"
-                >
-                    <i-fa6-solid-list class="size-2.5" />
-                    <span v-text="`${props.item.videos} ${$t('video.videos')}`" />
-                </span>
-            </div>
-            <p class="line-clamp-2 text-sm/snug font-medium" :title="props.item.name" v-text="props.item.name" />
-        </router-link>
-        <div class="pt-1 text-xs text-muted">
+    <PosterCard
+        :to="props.item.url"
+        :thumbnail="props.item.thumbnail"
+        :title="props.item.name"
+        :meta="props.item.videos >= 0 ? `${props.item.videos} ${$t('video.videos')}` : null"
+    >
+        <template #badges-right>
+            <span class="inline-flex items-center gap-1 badge bg-black/70">
+                <i-fa6-solid-list class="size-2.5" />
+                {{ $t("titles.playlist", "Playlist") }}
+            </span>
+        </template>
+        <template v-if="props.item.uploaderName" #eyebrow>
             <router-link
                 v-if="props.item.uploaderUrl"
-                class="inline-flex max-w-full items-center gap-1 hover:text-gray-900 dark:hover:text-white"
+                class="pointer-events-auto relative inline-flex max-w-full items-center gap-1 hover:text-white"
                 :to="props.item.uploaderUrl"
             >
                 <span class="truncate" v-text="props.item.uploaderName" />
-                <i-fa6-solid-circle-check v-if="props.item.uploaderVerified" class="size-3 shrink-0" />
+                <i-fa6-solid-circle-check v-if="props.item.uploaderVerified" class="size-2.5 shrink-0" />
             </router-link>
-            <div v-else-if="props.item.uploaderName" class="truncate" v-text="props.item.uploaderName" />
-            <p v-if="props.item.description" class="mt-0.5 line-clamp-2" v-text="props.item.description" />
-        </div>
-    </div>
+            <span v-else v-text="props.item.uploaderName" />
+        </template>
+    </PosterCard>
 </template>
 
 <script setup>
+import PosterCard from "./PosterCard.vue";
+
 const props = defineProps({
     item: {
         type: Object,

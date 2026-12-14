@@ -20,38 +20,34 @@
     </div>
 
     <div class="video-grid">
-        <div v-for="playlist in playlists" :key="playlist.id" class="group flex flex-col gap-2">
-            <router-link :to="`/playlist?list=${playlist.id}`" class="flex flex-col gap-2">
-                <div class="relative aspect-video overflow-hidden rounded-xl bg-gray-200 dark:bg-dark-400">
-                    <img
-                        class="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                        :src="playlist.thumbnail"
-                        alt=""
-                        loading="lazy"
-                    />
-                    <span
-                        class="absolute right-1.5 bottom-1.5 flex items-center gap-1 rounded-md bg-black/75 px-1.5 py-0.5 text-xs font-semibold text-white"
+        <div v-for="playlist in playlists" :key="playlist.id">
+            <PosterCard
+                :to="`/playlist?list=${playlist.id}`"
+                :thumbnail="playlist.thumbnail"
+                :title="playlist.name"
+                :meta="`${playlist.videos} ${$t('video.videos')}`"
+            >
+                <template #actions>
+                    <div
+                        class="pointer-events-auto relative flex shrink-0 items-center gap-3 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 *:hover:text-white pointer-fine:opacity-0"
                     >
-                        <i-fa6-solid-list />
-                        {{ playlist.videos }}
-                    </span>
-                </div>
-                <p class="line-clamp-2 text-sm font-semibold" :title="playlist.name" v-text="playlist.name" />
-            </router-link>
-            <div class="flex gap-2">
-                <button class="pill px-3! py-1.5! text-xs!" @click="showPlaylistEditModal(playlist)">
-                    <i-fa6-solid-pen />
-                    <span v-t="'actions.edit_playlist'" />
-                </button>
-                <button
-                    class="pill px-3! py-1.5! text-xs!"
-                    :aria-label="$t('actions.delete_playlist')"
-                    :title="$t('actions.delete_playlist')"
-                    @click="playlistToDelete = playlist.id"
-                >
-                    <i-fa6-solid-trash />
-                </button>
-            </div>
+                        <button
+                            :aria-label="$t('actions.edit_playlist')"
+                            :title="$t('actions.edit_playlist')"
+                            @click="showPlaylistEditModal(playlist)"
+                        >
+                            <i-fa6-solid-pen />
+                        </button>
+                        <button
+                            :aria-label="$t('actions.delete_playlist')"
+                            :title="$t('actions.delete_playlist')"
+                            @click="playlistToDelete = playlist.id"
+                        >
+                            <i-fa6-solid-trash />
+                        </button>
+                    </div>
+                </template>
+            </PosterCard>
             <ModalComponent v-if="playlist.id == playlistToEdit" @close="playlistToEdit = null">
                 <div class="flex flex-col gap-2">
                     <h2 v-t="'actions.edit_playlist'" />
@@ -81,40 +77,26 @@
     <h2 v-t="'titles.bookmarks'" class="mx-2 mt-10 mb-4 text-xl font-semibold md:mx-0" />
 
     <div v-if="bookmarks" class="video-grid">
-        <router-link
+        <PosterCard
             v-for="(playlist, index) in bookmarks"
             :key="playlist.playlistId"
             :to="`/playlist?list=${playlist.playlistId}`"
-            class="group flex flex-col gap-2"
+            :thumbnail="playlist.thumbnail"
+            :title="playlist.name"
+            :eyebrow="playlist.uploader"
+            :meta="`${playlist.videos} ${$t('video.videos')}`"
         >
-            <div class="relative aspect-video overflow-hidden rounded-xl bg-gray-200 dark:bg-dark-400">
-                <img
-                    class="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                    :src="playlist.thumbnail"
-                    alt=""
-                    loading="lazy"
-                />
-                <span
-                    class="absolute right-1.5 bottom-1.5 flex items-center gap-1 rounded-md bg-black/75 px-1.5 py-0.5 text-xs font-semibold text-white"
-                >
-                    <i-fa6-solid-list />
-                    {{ playlist.videos }}
-                </span>
+            <template #actions>
                 <button
-                    class="absolute top-1.5 right-1.5 flex size-8 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80"
+                    class="pointer-events-auto relative hover:text-white"
                     :aria-label="$t('actions.remove_bookmark', 'Remove bookmark')"
                     :title="$t('actions.remove_bookmark', 'Remove bookmark')"
-                    @click.prevent="removeBookmark(index)"
+                    @click="removeBookmark(index)"
                 >
                     <i-fa6-solid-bookmark />
                 </button>
-            </div>
-            <p class="line-clamp-2 text-sm font-semibold" :title="playlist.name" v-text="playlist.name" />
-            <span class="flex items-center gap-2 text-sm text-muted">
-                <img class="size-6 rounded-full" :src="playlist.uploaderAvatar" alt="" loading="lazy" />
-                <span v-text="playlist.uploader" />
-            </span>
-        </router-link>
+            </template>
+        </PosterCard>
     </div>
     <br />
     <CreatePlaylistModal
@@ -125,6 +107,7 @@
 </template>
 
 <script setup>
+import PosterCard from "./PosterCard.vue";
 import { ref, onMounted, onActivated } from "vue";
 import { useI18n } from "vue-i18n";
 import ConfirmModal from "./ConfirmModal.vue";
