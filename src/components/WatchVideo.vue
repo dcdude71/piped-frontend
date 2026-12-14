@@ -796,7 +796,7 @@ onMounted(() => {
 
 onActivated(() => {
     active.value = true;
-    theaterMode.value = getPreferenceBoolean("theaterMode", window.innerWidth < (window.innerHeight * 4) / 3 + 467);
+    theaterMode.value = getPreferenceBoolean("theaterMode", false);
     selectedAutoPlay.value = getPreferenceNumber("autoplay", 1);
     showComments.value = !getPreferenceBoolean("minimizeComments", false);
     showDesc.value = !getPreferenceBoolean("minimizeDescription", true);
