@@ -847,10 +847,10 @@ onActivated(() => {
     active.value = true;
     theaterMode.value = getPreferenceBoolean("theaterMode", false);
     selectedAutoPlay.value = getPreferenceNumber("autoplay", 1);
-    showComments.value = !getPreferenceBoolean("minimizeComments", false);
+    showComments.value = !getPreferenceBoolean("minimizeComments", true);
     showDesc.value = !getPreferenceBoolean("minimizeDescription", true);
-    showRecs.value = !getPreferenceBoolean("minimizeRecommendations", false);
-    showChapters.value = !getPreferenceBoolean("minimizeChapters", false);
+    showRecs.value = !getPreferenceBoolean("minimizeRecommendations", true);
+    showChapters.value = !getPreferenceBoolean("minimizeChapters", true);
     if (video.value?.duration) {
         document.title = video.value.title + " - Piped";
         videoPlayer.value.loadVideo();

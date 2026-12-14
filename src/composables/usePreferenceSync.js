@@ -4,8 +4,9 @@ import { authApiUrl, getAuthToken, isAuthenticated } from "./useApi.js";
 import { setRawPreference, testLocalStorage } from "./usePreferences.js";
 
 // Settings from the Preferences page that follow the login. Left out on purpose, because they belong to
-// one device or one browser: instance and login settings, theme, quality, buffering, codecs, HLS,
-// the "minimize" panel states and the watch-history switch.
+// one device or one browser: instance and login settings, theme, quality, buffering, codecs, HLS
+// and the watch-history switch. The "minimize by default" switches do follow the login (the Show/Minimize
+// buttons on the watch page don't change them).
 export const SYNCED_PREFERENCES = [
     "sponsorblock",
     "skipOptions",
@@ -27,6 +28,10 @@ export const SYNCED_PREFERENCES = [
     "disableLBRY",
     "proxyLBRY",
     "prefetchLimit",
+    "minimizeComments",
+    "minimizeDescription",
+    "minimizeRecommendations",
+    "minimizeChapters",
 ];
 
 const CHECK_INTERVAL = 2000;
