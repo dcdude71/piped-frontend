@@ -21,7 +21,7 @@
             <i-fa6-solid-list class="w-5" />
             <span v-t="'titles.playlists'" />
         </router-link>
-        <router-link v-if="showHistory" to="/history" :class="linkClass" active-class="side-active">
+        <router-link to="/history" :class="linkClass" active-class="side-active">
             <i-fa6-solid-clock-rotate-left class="w-5" />
             <span v-t="'titles.history'" />
         </router-link>
@@ -77,7 +77,6 @@
 <script setup>
 import { computed, onMounted, ref } from "vue";
 import { getAuthToken } from "@/composables/useApi.js";
-import { getPreferenceBoolean } from "@/composables/usePreferences.js";
 import { fetchSubscriptions } from "@/composables/useSubscriptions.js";
 import { useConfig } from "@/composables/useConfig.js";
 
@@ -90,7 +89,6 @@ const headingClass = "px-3 pt-5 pb-1.5 text-xs font-semibold tracking-wider text
 const { authConfig } = useConfig();
 const registrationDisabled = computed(() => authConfig.value?.registrationDisabled === true);
 const loggedIn = computed(() => getAuthToken() != null);
-const showHistory = computed(() => getPreferenceBoolean("watchHistory", false));
 
 const channels = ref([]);
 const shownChannels = computed(() => channels.value.slice(0, MAX_CHANNELS));

@@ -424,6 +424,7 @@
 </template>
 
 <script setup>
+import { noteHistoryChange } from "@/composables/useHistorySync.js";
 import { ref, computed, onMounted, onActivated, onDeactivated, onUnmounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import VideoPlayer from "./VideoPlayer.vue";
@@ -826,6 +827,7 @@ onMounted(() => {
                         };
                     }
                     store.put(vid);
+                    noteHistoryChange(videoId);
                 };
             }
         })();

@@ -63,6 +63,7 @@
 </template>
 
 <script setup>
+import { noteHistoryChange } from "@/composables/useHistorySync.js";
 import "shaka-player/dist/controls.css";
 import { ref, computed, onMounted, onActivated, onDeactivated, onUnmounted } from "vue";
 import { useRoute } from "vue-router";
@@ -362,6 +363,7 @@ async function updateProgressDatabase(time) {
         if (video) {
             video.currentTime = time;
             store.put(video);
+            noteHistoryChange(props.video.id);
         }
     };
 }

@@ -5,11 +5,18 @@
             <SortingSelector by-key="watchedAt" @apply="order => videos.sort(order)" />
             <button v-t="'actions.export_history'" class="pill" @click="showExportModal = !showExportModal" />
             <button v-t="'actions.import_history'" class="pill" @click="showImportModal = !showImportModal" />
-            <button v-t="'actions.clear_history'" class="pill" @click="clearHistory" />
+            <button v-t="'actions.clear_history'" class="pill" @click="showClearConfirm = true" />
         </div>
     </div>
 
-    <div class="mx-2 mb-6 flex flex-wrap items-center gap-2 text-sm md:mx-0">
+    <div v-if="!historyEnabled" class="mx-2 mb-6 flex flex-wrap items-center gap-3 text-sm md:mx-0">
+        <span class="text-muted">{{
+            $t("info.watch_history_off", "Watch history is off. When it is on, it follows your login between browsers.")
+        }}</span>
+        <button class="pill" @click="enableHistory">{{ $t("actions.turn_on_history", "Turn on") }}</button>
+    </div>
+
+    <div v-else class="mx-2 mb-6 flex flex-wrap items-center gap-2 text-sm md:mx-0">
         <UiCheckbox id="autoDelete" v-model="autoDeleteHistory" @change="onChange" />
         <label v-t="'actions.delete_automatically'" for="autoDelete" />
         <select v-model="autoDeleteDelayHours" class="ml-1 select-quiet" @change="onChange">
@@ -33,6 +40,15 @@
     <br />
     <ExportHistoryModal v-if="showExportModal" @close="showExportModal = false" />
     <ImportHistoryModal v-if="showImportModal" @close="showImportModal = false" />
+    <ConfirmModal
+        v-if="showClearConfirm"
+        :message="$t('info.clear_history_confirm', 'Clear the watch history in every browser you are logged in on?')"
+        @close="showClearConfirm = false"
+        @confirm="
+            showClearConfirm = false;
+            clearHistory();
+        "
+    />
 </template>
 
 <script setup>
@@ -42,7 +58,9 @@ import SortingSelector from "./SortingSelector.vue";
 import ExportHistoryModal from "./ExportHistoryModal.vue";
 import ImportHistoryModal from "./ImportHistoryModal.vue";
 import UiCheckbox from "./ui/Checkbox.vue";
+import ConfirmModal from "./ConfirmModal.vue";
 import { getPreferenceBoolean, getPreferenceString, setPreference } from "@/composables/usePreferences.js";
+import { HISTORY_SYNCED_EVENT, noteHistoryCleared, syncHistoryNow } from "@/composables/useHistorySync.js";
 
 let currentVideoCount = 0;
 const videoStep = 100;
@@ -52,6 +70,14 @@ const autoDeleteHistory = ref(getPreferenceBoolean("autoDeleteWatchHistory", fal
 const autoDeleteDelayHours = ref(getPreferenceString("autoDeleteWatchHistoryDelayHours", "24"));
 const showExportModal = ref(false);
 const showImportModal = ref(false);
+const showClearConfirm = ref(false);
+const historyEnabled = ref(getPreferenceBoolean("watchHistory", false));
+
+function enableHistory() {
+    setPreference("watchHistory", true);
+    historyEnabled.value = true;
+    syncHistoryNow().then(loadHistory);
+}
 
 function shouldRemoveVideo(video) {
     if (!autoDeleteHistory.value) return false;
@@ -75,6 +101,7 @@ function clearHistory() {
         var tx = window.db.transaction("watch_history", "readwrite");
         var store = tx.objectStore("watch_history");
         store.clear();
+        noteHistoryCleared();
     }
     videos.value = [];
 }
@@ -128,11 +155,15 @@ function loadHistory() {
 
 onActivated(() => {
     document.title = "Watch History - Piped";
+    historyEnabled.value = getPreferenceBoolean("watchHistory", false);
     loadHistory();
+    syncHistoryNow();
     window.addEventListener("scroll", handleScroll);
+    window.addEventListener(HISTORY_SYNCED_EVENT, loadHistory);
 });
 
 onDeactivated(() => {
     window.removeEventListener("scroll", handleScroll);
+    window.removeEventListener(HISTORY_SYNCED_EVENT, loadHistory);
 });
 </script>

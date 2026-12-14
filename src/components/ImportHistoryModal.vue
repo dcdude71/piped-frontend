@@ -46,6 +46,7 @@
     </ModalComponent>
 </template>
 <script setup>
+import { noteHistoryChange } from "@/composables/useHistorySync.js";
 import { ref, computed } from "vue";
 import { ProgressIndicator, ProgressRoot } from "reka-ui";
 import ModalComponent from "./ModalComponent.vue";
@@ -98,6 +99,7 @@ function handleImport() {
                 try {
                     const request = store.put(JSON.parse(JSON.stringify(item))); // prevent "Symbol could not be cloned." error
                     request.onsuccess = () => {
+                        noteHistoryChange(item.videoId);
                         index.value++;
                         success.value++;
                     };

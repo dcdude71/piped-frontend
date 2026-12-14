@@ -101,6 +101,7 @@
 </template>
 
 <script setup>
+import { noteHistoryChange } from "@/composables/useHistorySync.js";
 import { ref, computed, onMounted } from "vue";
 import PlaylistAddModal from "./PlaylistAddModal.vue";
 import ShareModal from "./ShareModal.vue";
@@ -216,6 +217,7 @@ function toggleWatched(videoId) {
             }
             video.currentTime = props.item.currentTime < props.item.duration * 0.9 ? props.item.duration : 0;
             store.put(video);
+            noteHistoryChange(videoId);
             emit("update:watched", [props.item.url]);
             shouldShowVideo();
         };
