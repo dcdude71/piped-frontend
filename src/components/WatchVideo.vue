@@ -47,6 +47,21 @@
                         :selected-index="index"
                         :prefer-listen="isListening"
                     />
+                    <button
+                        v-if="video?.chapters?.length > 0"
+                        class="my-3 pill w-full py-3! text-sm!"
+                        :aria-expanded="showChapters"
+                        @click="showChapters = !showChapters"
+                    >
+                        <i-fa6-solid-chevron-up v-if="showChapters" class="size-3" />
+                        <i-fa6-solid-chevron-down v-else class="size-3" />
+                        <span>{{
+                            showChapters
+                                ? $t("actions.minimize_chapters", "Minimize Chapters")
+                                : $t("actions.show_chapters_list", "Show Chapters")
+                        }}</span>
+                        <span class="text-muted" v-text="`(${video.chapters.length})`" />
+                    </button>
                     <ChaptersBar
                         v-if="video?.chapters?.length > 0 && showChapters"
                         :mobile-layout="true"
@@ -241,10 +256,6 @@
                             class="cursor-pointer font-semibold hover:underline"
                             @click="showDesc = !showDesc"
                         />
-                        <span v-show="video?.chapters?.length > 0" class="inline-flex items-center text-muted">
-                            <UiCheckbox id="showChapters" v-model="showChapters" />
-                            <label v-t="'actions.show_chapters'" class="ml-2" for="showChapters" />
-                        </span>
                     </div>
                 </div>
 
@@ -295,15 +306,21 @@
 
                 <!-- Comments -->
                 <section class="mt-6 flex flex-col">
+                    <h2 class="mb-3 text-lg! font-semibold">{{ $t("comment.comments", "Comments") }}</h2>
                     <button
                         v-if="!comments?.disabled"
-                        class="mb-3 inline-flex w-max cursor-pointer items-center gap-2 text-lg font-semibold"
+                        class="mb-3 pill w-full py-3! text-sm!"
+                        :aria-expanded="showComments"
                         @click="toggleCommentsVisibility"
                     >
-                        <span>{{ $t("comment.comments", "Comments") }}</span>
-                        <span class="text-sm font-normal text-muted" v-text="numberFormat(comments?.commentCount)" />
-                        <i-fa6-solid-chevron-up v-if="showComments" class="size-3 text-muted" />
-                        <i-fa6-solid-chevron-down v-else class="size-3 text-muted" />
+                        <i-fa6-solid-chevron-up v-if="showComments" class="size-3" />
+                        <i-fa6-solid-chevron-down v-else class="size-3" />
+                        <span v-t="`actions.${showComments ? 'minimize_comments' : 'show_comments'}`" />
+                        <span
+                            v-if="comments?.commentCount >= 0"
+                            class="text-muted"
+                            v-text="`(${numberFormat(comments.commentCount)})`"
+                        />
                     </button>
                     <div v-if="!showComments"></div>
                     <div v-else-if="!comments">
@@ -326,6 +343,24 @@
             </div>
             <!-- Up next column -->
             <aside v-if="video && !isMobile" class="w-100 flex-none" :class="{ 'pt-3': theaterMode }">
+                <h2 v-if="video?.chapters?.length > 0" class="mb-3 text-lg! font-semibold">
+                    {{ $t("video.chapters", "Chapters") }}
+                </h2>
+                <button
+                    v-if="video?.chapters?.length > 0"
+                    class="mb-3 pill w-full py-3! text-sm!"
+                    :aria-expanded="showChapters"
+                    @click="showChapters = !showChapters"
+                >
+                    <i-fa6-solid-chevron-up v-if="showChapters" class="size-3" />
+                    <i-fa6-solid-chevron-down v-else class="size-3" />
+                    <span>{{
+                        showChapters
+                            ? $t("actions.minimize_chapters", "Minimize Chapters")
+                            : $t("actions.show_chapters_list", "Show Chapters")
+                    }}</span>
+                    <span class="text-muted" v-text="`(${video.chapters.length})`" />
+                </button>
                 <ChaptersBar
                     v-if="video?.chapters?.length > 0 && showChapters"
                     :mobile-layout="isMobile"
