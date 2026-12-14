@@ -1,23 +1,24 @@
 <template>
-    <h1 class="my-2 text-center" v-text="$route.query.search_query" />
+    <div class="page-header">
+        <h1 class="truncate" v-text="$route.query.search_query" />
+    </div>
 
-    <label for="ddlSearchFilters">
-        <strong v-text="`${$t('actions.filter')}:`" />
-    </label>
-    <select
-        id="ddlSearchFilters"
-        v-model="selectedFilter"
-        default="all"
-        class="h-8 w-auto rounded-md bg-gray-300 px-2.5 text-gray-600 dark:bg-dark-400 dark:text-gray-400"
-        @change="updateFilter()"
-    >
-        <option v-for="filter in availableFilters" :key="filter" v-t="`search.${filter}`" :value="filter" />
-    </select>
-
-    <hr />
+    <div class="mx-2 mb-6 chip-row md:mx-0" role="group" :aria-label="$t('actions.filter')">
+        <button
+            v-for="filter in availableFilters"
+            :key="filter"
+            v-t="`search.${filter}`"
+            class="chip"
+            :aria-pressed="selectedFilter === filter"
+            @click="
+                selectedFilter = filter;
+                updateFilter();
+            "
+        />
+    </div>
 
     <div v-if="results && results.corrected">
-        <i18n-t keypath="search.did_you_mean" tag="div" class="text-lg">
+        <i18n-t keypath="search.did_you_mean" tag="div" class="mx-2 mb-4 md:mx-0">
             <router-link :to="{ name: 'SearchResults', query: { search_query: results.suggestion } }">
                 <em v-text="results.suggestion" />
             </router-link>

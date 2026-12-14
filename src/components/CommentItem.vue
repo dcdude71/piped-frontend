@@ -1,64 +1,85 @@
 <template>
-    <div class="mt-1.5 flex">
-        <img loading="lazy" :src="comment.thumbnail" class="size-12 rounded-full" height="48" width="48" alt="Avatar" />
+    <div class="flex gap-3 py-3">
+        <router-link :to="comment.commentorUrl" class="shrink-0">
+            <img loading="lazy" :src="comment.thumbnail" class="size-10 rounded-full" height="40" width="40" alt="" />
+        </router-link>
 
-        <div class="pl-2">
-            <div>
-                <div v-if="comment.pinned">
-                    <i-fa6-solid-thumbtack />
-                    <span
-                        v-t="{
-                            path: 'comment.pinned_by',
-                            args: { author: uploader },
-                        }"
-                        class="ml-1.5"
-                    />
-                </div>
-
-                <div>
-                    <router-link
-                        class="font-bold hover:text-red-500 focus:text-red-500 dark:hover:text-red-400 dark:focus:text-red-400"
-                        :to="comment.commentorUrl"
-                        >{{ comment.author }}</router-link
-                    >
-                    <i-fa6-solid-check v-if="comment.verified" class="ml-1.5" />
-                </div>
-                <div class="mb-1.5 text-sm" v-text="comment.commentedTime" />
+        <div class="flex min-w-0 grow flex-col">
+            <div v-if="comment.pinned" class="mb-1 flex items-center gap-1.5 text-xs text-muted">
+                <i-fa6-solid-thumbtack />
+                <span v-t="{ path: 'comment.pinned_by', args: { author: uploader } }" />
             </div>
-            <!-- eslint-disable-next-line vue/no-v-html -->
-            <CollapsableText :text="comment.commentText" :visible-limit="500" />
-            <div class="my-1 flex items-center gap-3">
-                <i-fa6-solid-thumbs-up />
-                <span v-text="numberFormat(comment.likeCount)" />
-                <i-fa6-solid-heart v-if="comment.hearted" :title="$t('actions.creator_liked')" />
+
+            <div class="flex flex-wrap items-center gap-x-2 text-sm">
+                <router-link
+                    class="flex items-center gap-1 font-semibold hover:underline"
+                    :class="{ 'rounded-full bg-gray-200 px-2 dark:bg-dark-400': comment.channelOwner }"
+                    :to="comment.commentorUrl"
+                >
+                    {{ comment.author }}
+                    <i-fa6-solid-circle-check v-if="comment.verified" class="size-3 text-muted" />
+                </router-link>
+                <span class="text-xs text-muted" v-text="comment.commentedTime" />
+            </div>
+
+            <CollapsableText
+                :text="comment.commentText"
+                :visible-limit="500"
+                class="mx-0! py-1! text-sm/relaxed text-gray-800 dark:text-gray-200"
+            />
+
+            <div class="flex items-center gap-4 text-xs text-muted">
+                <span class="flex items-center gap-1.5">
+                    <i-fa6-solid-thumbs-up />
+                    <span v-text="numberFormat(comment.likeCount)" />
+                </span>
+                <span v-if="comment.hearted" class="flex items-center gap-1" :title="$t('actions.creator_liked')">
+                    <i-fa6-solid-heart class="text-accent" />
+                </span>
                 <img
                     v-if="comment.creatorReplied"
                     :src="uploaderAvatarUrl"
                     class="size-5 rounded-full"
+                    alt=""
                     :title="$t('actions.creator_replied')"
                 />
             </div>
-            <template v-if="comment.repliesPage && (!loadingReplies || !showingReplies)">
-                <div class="cursor-pointer" @click="loadReplies">
-                    <a v-text="`${$t('actions.reply_count', comment.replyCount)}`" />
-                    <i-fa6-solid-turn-down class="ml-1.5" />
-                </div>
-            </template>
-            <template v-if="showingReplies">
-                <div class="cursor-pointer" @click="hideReplies">
-                    <a v-t="'actions.hide_replies'" />
-                    <i-fa6-solid-turn-up class="ml-1.5" />
-                </div>
-            </template>
+
+            <button
+                v-if="comment.repliesPage && (!loadingReplies || !showingReplies)"
+                class="mt-2 -ml-3 flex w-fit cursor-pointer items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold text-blue-600 hover:bg-blue-500/10 dark:text-blue-400"
+                @click="loadReplies"
+            >
+                <i-fa6-solid-chevron-down class="size-3" />
+                <span v-text="$t('actions.reply_count', comment.replyCount)" />
+            </button>
+            <button
+                v-if="showingReplies"
+                class="mt-2 -ml-3 flex w-fit cursor-pointer items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold text-blue-600 hover:bg-blue-500/10 dark:text-blue-400"
+                @click="hideReplies"
+            >
+                <i-fa6-solid-chevron-up class="size-3" />
+                <span v-t="'actions.hide_replies'" />
+            </button>
+
             <div v-show="showingReplies" v-if="replies">
-                <div v-for="reply in replies" :key="reply.commentId" class="w-full">
-                    <!-- eslint-disable-next-line vue/no-undef-components -->
-                    <CommentItem :comment="reply" :uploader="uploader" :video-id="videoId" />
-                </div>
-                <div v-if="nextpage" class="cursor-pointer" @click="loadReplies">
-                    <a v-t="'actions.load_more_replies'" />
-                    <i-fa6-solid-turn-down class="ml-1.5" />
-                </div>
+                <!-- eslint-disable-next-line vue/no-undef-components -->
+                <CommentItem
+                    v-for="reply in replies"
+                    :key="reply.commentId"
+                    :comment="reply"
+                    :uploader="uploader"
+                    :uploader-avatar-url="uploaderAvatarUrl"
+                    :video-id="videoId"
+                />
+                <button
+                    v-if="nextpage"
+                    class="-ml-3 flex w-fit cursor-pointer items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold text-blue-600 hover:bg-blue-500/10 dark:text-blue-400"
+                    @click="loadReplies"
+                >
+                    <i-fa6-solid-turn-down class="size-3" />
+                    <span v-t="'actions.load_more_replies'" />
+                </button>
             </div>
         </div>
     </div>

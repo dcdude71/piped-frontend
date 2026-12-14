@@ -1,63 +1,46 @@
 <template>
-    <h1 v-t="'titles.feed'" class="my-4 text-center font-bold" />
-
-    <div class="flex flex-col flex-wrap gap-2 *:flex *:items-center *:gap-1 md:flex-row md:items-center">
-        <span>
-            <label for="filters">
-                <strong v-text="`${$t('actions.filter')}:`" />
-            </label>
-            <select
-                id="filters"
-                v-model="selectedFilter"
-                default="all"
-                class="h-8 grow rounded-md bg-gray-300 text-gray-600 dark:bg-dark-400 dark:text-gray-400"
-                @change="onFilterChange()"
-            >
-                <option v-for="filter in availableFilters" :key="filter" v-t="`video.${filter}`" :value="filter" />
-            </select>
-        </span>
-
-        <span>
-            <label for="group-selector">
-                <strong v-text="`${$t('titles.channel_groups')}:`" />
-            </label>
-            <select
-                id="group-selector"
-                v-model="selectedGroupName"
-                default=""
-                class="h-8 grow rounded-md bg-gray-300 text-gray-600 dark:bg-dark-400 dark:text-gray-400"
-            >
-                <option v-t="`video.all`" value="" />
-                <option
-                    v-for="group in channelGroups"
-                    :key="group.groupName"
-                    :value="group.groupName"
-                    v-text="group.groupName"
-                />
-            </select>
-        </span>
-
-        <span class="md:ml-auto">
+    <div class="page-header">
+        <h1 v-t="'titles.feed'" />
+        <div class="flex items-center gap-2">
             <SortingSelector by-key="uploaded" @apply="order => videos.sort(order)" />
-        </span>
+            <router-link v-t="'titles.subscriptions'" class="pill" to="/subscriptions" />
+            <a :href="getRssUrl" class="pill" :aria-label="$t('actions.rss_feed')" :title="$t('actions.rss_feed')">
+                <i-fa6-solid-rss />
+            </a>
+        </div>
     </div>
-    <hr />
 
-    <span class="flex gap-2">
-        <router-link
-            v-t="'titles.subscriptions'"
-            class="inline-block w-auto cursor-pointer rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-            to="/subscriptions"
-        />
-        <a
-            :href="getRssUrl"
-            class="inline-block w-auto cursor-pointer rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-            :aria-label="$t('actions.rss_feed')"
-        >
-            <i-fa6-solid-rss />
-        </a>
-    </span>
-    <hr />
+    <div class="mx-2 mb-6 flex flex-col gap-2 md:mx-0">
+        <div class="chip-row" role="group" :aria-label="$t('actions.filter')">
+            <button
+                v-for="filter in availableFilters"
+                :key="filter"
+                v-t="`video.${filter}`"
+                class="chip"
+                :aria-pressed="selectedFilter === filter"
+                @click="
+                    selectedFilter = filter;
+                    onFilterChange();
+                "
+            />
+        </div>
+        <div v-if="channelGroups.length > 0" class="chip-row" role="group" :aria-label="$t('titles.channel_groups')">
+            <button
+                v-t="'video.all'"
+                class="chip"
+                :aria-pressed="selectedGroupName === ''"
+                @click="selectedGroupName = ''"
+            />
+            <button
+                v-for="group in channelGroups"
+                :key="group.groupName"
+                class="chip"
+                :aria-pressed="selectedGroupName === group.groupName"
+                @click="selectedGroupName = group.groupName"
+                v-text="group.groupName"
+            />
+        </div>
+    </div>
 
     <LoadingIndicatorPage :show-content="videosStore != null" class="video-grid">
         <template v-for="video in filteredVideos" :key="video.url">

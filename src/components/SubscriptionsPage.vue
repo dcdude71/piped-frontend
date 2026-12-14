@@ -1,66 +1,63 @@
 <template>
-    <h1 v-t="'titles.subscriptions'" class="my-4 text-center font-bold" />
-    <!-- import / export section -->
-    <div class="flex flex-wrap justify-between">
-        <div class="flex gap-1">
-            <!-- import json/csv -->
-            <router-link
-                v-t="'actions.import_from_json_csv'"
-                to="/import"
-                class="inline-block w-auto cursor-pointer rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white focus:shadow-red-400 focus:outline-2 focus:outline-red-500 max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-            />
-            <!-- export to json -->
-            <button
-                v-t="'actions.export_to_json'"
-                class="inline-block w-auto cursor-pointer rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white focus:shadow-red-400 focus:outline-2 focus:outline-red-500 max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-                @click="exportHandler"
-            />
+    <div class="page-header">
+        <div class="flex flex-col gap-1">
+            <h1 v-t="'titles.subscriptions'" />
+            <i18n-t
+                v-if="subscriptions.length > 0"
+                keypath="subscriptions.subscribed_channels_count"
+                tag="span"
+                class="text-sm text-muted"
+                >{{ subscriptions.length }}</i18n-t
+            >
         </div>
-        <div class="m-1 flex flex-wrap gap-1">
-            <!-- import channel groups to json-->
-            <div>
-                <label
-                    for="fileSelector"
-                    class="inline-block w-auto cursor-pointer rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white focus:shadow-red-400 focus:outline-2 focus:outline-red-500 max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-                    v-text="`${$t('actions.import_from_json')} (${$t('titles.channel_groups')})`"
-                />
-                <input
-                    id="fileSelector"
-                    ref="fileSelector"
-                    type="file"
-                    class="hidden"
-                    multiple="multiple"
-                    @change="importGroupsHandler"
-                />
-            </div>
-
-            <!-- export channel groups to json  -->
+        <div class="flex flex-wrap items-center gap-2">
+            <router-link v-t="'actions.import_from_json_csv'" to="/import" class="pill" />
+            <button v-t="'actions.export_to_json'" class="pill" @click="exportHandler" />
+            <label
+                for="fileSelector"
+                class="pill"
+                v-text="`${$t('actions.import_from_json')} (${$t('titles.channel_groups')})`"
+            />
+            <input
+                id="fileSelector"
+                ref="fileSelector"
+                type="file"
+                class="hidden"
+                multiple="multiple"
+                @change="importGroupsHandler"
+            />
             <button
-                class="inline-block w-auto cursor-pointer rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white focus:shadow-red-400 focus:outline-2 focus:outline-red-500 max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
+                class="pill"
                 @click="exportGroupsHandler"
                 v-text="`${$t('actions.export_to_json')} (${$t('titles.channel_groups')})`"
             />
         </div>
-        <!-- subscriptions count, only shown if there are any  -->
-        <div v-if="subscriptions.length > 0" class="flex gap-1 self-center">
-            <i18n-t keypath="subscriptions.subscribed_channels_count">{{ subscriptions.length }}</i18n-t>
-        </div>
     </div>
-    <br />
-    <hr />
-    <div class="flex w-full flex-wrap">
+
+    <div class="mx-2 mb-6 chip-row md:mx-0" role="group" :aria-label="$t('titles.channel_groups')">
         <button
             v-for="group in channelGroups"
             :key="group.groupName"
-            class="mx-1 inline-block w-max cursor-pointer rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white focus:shadow-red-400 focus:outline-2 focus:outline-red-500 max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-            :class="{ 'border-2 border-red-500': selectedGroup === group }"
+            class="inline-flex chip items-center gap-2"
+            :aria-pressed="selectedGroup === group"
             @click="selectGroup(group)"
         >
             <span v-text="group.groupName !== '' ? group.groupName : $t('video.all')" />
-            <div v-if="group.groupName != '' && selectedGroup == group" class="inline-flex">
-                <i-fa6-solid-pen class="mx-2" @click="showEditGroupModal = true" />
-                <i-fa6-solid-circle-minus class="mx-2" @click="groupToDelete = group.groupName" />
-            </div>
+            <template v-if="group.groupName != '' && selectedGroup == group">
+                <i-fa6-solid-pen class="size-3 opacity-70 hover:opacity-100" @click="showEditGroupModal = true" />
+                <i-fa6-solid-xmark
+                    class="size-3.5 opacity-70 hover:opacity-100"
+                    @click="groupToDelete = group.groupName"
+                />
+            </template>
+        </button>
+        <button
+            class="chip"
+            :aria-label="$t('actions.create_group')"
+            :title="$t('actions.create_group')"
+            @click="showCreateGroupModal = true"
+        >
+            <i-fa6-solid-plus />
         </button>
         <ConfirmModal
             v-if="groupToDelete != null"
@@ -68,36 +65,32 @@
             @close="groupToDelete = null"
             @confirm="deleteGroup(groupToDelete)"
         />
-        <button
-            class="mx-1 inline-block w-auto cursor-pointer rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white focus:shadow-red-400 focus:outline-2 focus:outline-red-500 max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-            @click="showCreateGroupModal = true"
-        >
-            <i-fa6-solid-circle-plus />
-        </button>
     </div>
-    <br />
-    <hr />
-    <!-- Subscriptions card list -->
-    <div class="max-md:flex-wrap xl:grid xl:grid-cols-5">
-        <!-- channel info card -->
+
+    <div class="mx-2 mb-8 grid grid-cols-[repeat(auto-fill,minmax(19rem,1fr))] gap-3 md:mx-0">
         <div
             v-for="subscription in filteredSubscriptions"
             :key="subscription.url"
-            class="m-2 min-w-0 rounded-lg border border-gray-500 p-1"
+            class="flex min-w-0 items-center gap-3 rounded-xl bg-gray-100 p-3 dark:bg-dark-700"
         >
-            <router-link :to="subscription.url" class="flex p-2 text-4xl font-bold">
-                <img :src="subscription.avatar" class="h-fit rounded-full" width="48" height="48" />
-                <span class="mx-2 min-w-0 self-center truncate" v-text="subscription.name" />
+            <router-link :to="subscription.url" class="flex min-w-0 grow items-center gap-3">
+                <img
+                    :src="subscription.avatar"
+                    class="size-11 shrink-0 rounded-full"
+                    width="44"
+                    height="44"
+                    alt=""
+                    loading="lazy"
+                />
+                <span class="min-w-0 truncate font-semibold" v-text="subscription.name" />
             </router-link>
-            <!-- subscribe / unsubscribe btn -->
             <button
                 v-t="`actions.${subscription.subscribed ? 'unsubscribe' : 'subscribe'}`"
-                class="mt-2 inline-block w-full cursor-pointer rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white focus:shadow-red-400 focus:outline-2 focus:outline-red-500 max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
+                class="pill shrink-0 px-3! py-1.5! text-xs!"
                 @click="handleButton(subscription)"
             />
         </div>
     </div>
-    <br />
 
     <CreateGroupModal
         v-if="showCreateGroupModal"
@@ -114,7 +107,7 @@
             />
             <button
                 v-t="'actions.okay'"
-                class="inline-block w-auto cursor-pointer rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white focus:shadow-red-400 focus:outline-2 focus:outline-red-500 max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
+                class="pill"
                 :placeholder="$t('actions.group_name')"
                 @click="editGroupName()"
             />

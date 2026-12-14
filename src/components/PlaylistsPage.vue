@@ -1,19 +1,12 @@
 <template>
-    <h2 v-t="'titles.playlists'" class="my-4 font-bold" />
-
-    <div class="mb-3 flex justify-between">
-        <button
-            v-t="'actions.create_playlist'"
-            class="inline-block w-auto cursor-pointer rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white focus:shadow-red-400 focus:outline-2 focus:outline-red-500 max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-            @click="showCreatePlaylistModal = true"
-        />
-        <div class="flex">
-            <button
-                v-if="playlists.length > 0"
-                v-t="'actions.export_to_json'"
-                class="inline-block w-auto cursor-pointer rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white focus:shadow-red-400 focus:outline-2 focus:outline-red-500 max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-                @click="exportPlaylists"
-            />
+    <div class="page-header">
+        <h1 v-t="'titles.playlists'" />
+        <div class="flex flex-wrap items-center gap-2">
+            <button class="pill" @click="showCreatePlaylistModal = true">
+                <i-fa6-solid-plus />
+                <span v-t="'actions.create_playlist'" />
+            </button>
+            <button v-if="playlists.length > 0" v-t="'actions.export_to_json'" class="pill" @click="exportPlaylists" />
             <input
                 id="fileSelector"
                 ref="fileSelector"
@@ -22,40 +15,43 @@
                 multiple="multiple"
                 @change="importPlaylists"
             />
-            <label
-                v-t="'actions.import_from_json_csv'"
-                for="fileSelector"
-                class="ml-2 inline-block w-auto cursor-pointer rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white focus:shadow-red-400 focus:outline-2 focus:outline-red-500 max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-            />
+            <label v-t="'actions.import_from_json_csv'" for="fileSelector" class="pill" />
         </div>
     </div>
 
     <div class="video-grid">
-        <div v-for="playlist in playlists" :key="playlist.id">
-            <router-link :to="`/playlist?list=${playlist.id}`">
-                <img class="w-full" :src="playlist.thumbnail" alt="thumbnail" />
-                <div class="relative text-sm">
-                    <span
-                        class="absolute right-1.25 bottom-1.25 rounded-md bg-black/75 px-1.25 text-white"
-                        v-text="`${playlist.videos} ${$t('video.videos')}`"
+        <div v-for="playlist in playlists" :key="playlist.id" class="group flex flex-col gap-2">
+            <router-link :to="`/playlist?list=${playlist.id}`" class="flex flex-col gap-2">
+                <div class="relative aspect-video overflow-hidden rounded-xl bg-gray-200 dark:bg-dark-400">
+                    <img
+                        class="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        :src="playlist.thumbnail"
+                        alt=""
+                        loading="lazy"
                     />
+                    <span
+                        class="absolute right-1.5 bottom-1.5 flex items-center gap-1 rounded-md bg-black/75 px-1.5 py-0.5 text-xs font-semibold text-white"
+                    >
+                        <i-fa6-solid-list />
+                        {{ playlist.videos }}
+                    </span>
                 </div>
-                <p
-                    class="my-2 line-clamp-2 hover:text-red-500 focus:text-red-500 dark:hover:text-red-400 dark:focus:text-red-400"
-                    :title="playlist.name"
-                    v-text="playlist.name"
-                />
+                <p class="line-clamp-2 text-sm font-semibold" :title="playlist.name" v-text="playlist.name" />
             </router-link>
-            <button
-                v-t="'actions.edit_playlist'"
-                class="inline-block size-auto cursor-pointer rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white focus:shadow-red-400 focus:outline-2 focus:outline-red-500 max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-                @click="showPlaylistEditModal(playlist)"
-            />
-            <button
-                v-t="'actions.delete_playlist'"
-                class="ml-2 inline-block size-auto cursor-pointer rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white focus:shadow-red-400 focus:outline-2 focus:outline-red-500 max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-                @click="playlistToDelete = playlist.id"
-            />
+            <div class="flex gap-2">
+                <button class="pill px-3! py-1.5! text-xs!" @click="showPlaylistEditModal(playlist)">
+                    <i-fa6-solid-pen />
+                    <span v-t="'actions.edit_playlist'" />
+                </button>
+                <button
+                    class="pill px-3! py-1.5! text-xs!"
+                    :aria-label="$t('actions.delete_playlist')"
+                    :title="$t('actions.delete_playlist')"
+                    @click="playlistToDelete = playlist.id"
+                >
+                    <i-fa6-solid-trash />
+                </button>
+            </div>
             <ModalComponent v-if="playlist.id == playlistToEdit" @close="playlistToEdit = null">
                 <div class="flex flex-col gap-2">
                     <h2 v-t="'actions.edit_playlist'" />
@@ -71,11 +67,7 @@
                         type="text"
                         :placeholder="$t('actions.playlist_description')"
                     />
-                    <button
-                        v-t="'actions.okay'"
-                        class="ml-auto inline-block w-auto cursor-pointer rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white focus:shadow-red-400 focus:outline-2 focus:outline-red-500 max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-                        @click="editPlaylist(playlist)"
-                    />
+                    <button v-t="'actions.okay'" class="ml-auto pill" @click="editPlaylist(playlist)" />
                 </div>
             </ModalComponent>
             <ConfirmModal
@@ -86,36 +78,42 @@
             />
         </div>
     </div>
-    <hr />
-
-    <h2 v-t="'titles.bookmarks'" class="my-4 font-bold" />
+    <h2 v-t="'titles.bookmarks'" class="mx-2 mt-10 mb-4 text-xl font-semibold md:mx-0" />
 
     <div v-if="bookmarks" class="video-grid">
         <router-link
             v-for="(playlist, index) in bookmarks"
             :key="playlist.playlistId"
             :to="`/playlist?list=${playlist.playlistId}`"
+            class="group flex flex-col gap-2"
         >
-            <img class="w-full" :src="playlist.thumbnail" alt="thumbnail" />
-            <div class="relative text-sm">
-                <span
-                    class="absolute right-1.25 bottom-1.25 rounded-md bg-black/75 px-1.25 text-white"
-                    v-text="`${playlist.videos} ${$t('video.videos')}`"
+            <div class="relative aspect-video overflow-hidden rounded-xl bg-gray-200 dark:bg-dark-400">
+                <img
+                    class="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    :src="playlist.thumbnail"
+                    alt=""
+                    loading="lazy"
                 />
-                <div class="absolute right-1.25 bottom-25 z-100 px-1.25" @click.prevent="removeBookmark(index)">
-                    <i-fa6-solid-bookmark class="ml-3" />
-                </div>
+                <span
+                    class="absolute right-1.5 bottom-1.5 flex items-center gap-1 rounded-md bg-black/75 px-1.5 py-0.5 text-xs font-semibold text-white"
+                >
+                    <i-fa6-solid-list />
+                    {{ playlist.videos }}
+                </span>
+                <button
+                    class="absolute top-1.5 right-1.5 flex size-8 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80"
+                    :aria-label="$t('actions.remove_bookmark', 'Remove bookmark')"
+                    :title="$t('actions.remove_bookmark', 'Remove bookmark')"
+                    @click.prevent="removeBookmark(index)"
+                >
+                    <i-fa6-solid-bookmark />
+                </button>
             </div>
-            <p
-                style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical"
-                class="my-2 flex overflow-hidden hover:text-red-500 focus:text-red-500 dark:hover:text-red-400 dark:focus:text-red-400"
-                :title="playlist.name"
-                v-text="playlist.name"
-            />
-            <a :href="playlist.uploaderUrl" class="flex items-center">
-                <img class="size-8 rounded-full" :src="playlist.uploaderAvatar" />
-                <span class="ml-3 hover:underline" v-text="playlist.uploader" />
-            </a>
+            <p class="line-clamp-2 text-sm font-semibold" :title="playlist.name" v-text="playlist.name" />
+            <span class="flex items-center gap-2 text-sm text-muted">
+                <img class="size-6 rounded-full" :src="playlist.uploaderAvatar" alt="" loading="lazy" />
+                <span v-text="playlist.uploader" />
+            </span>
         </router-link>
     </div>
     <br />

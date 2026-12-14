@@ -57,11 +57,7 @@
                 :placeholder="$t('actions.playback_speed')"
                 @keyup.enter="setSpeedFromInput()"
             />
-            <button
-                v-t="'actions.okay'"
-                class="ml-auto inline-block w-min cursor-pointer rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-                @click="setSpeedFromInput()"
-            />
+            <button v-t="'actions.okay'" class="ml-auto pill" @click="setSpeedFromInput()" />
         </div>
     </ModalComponent>
 </template>

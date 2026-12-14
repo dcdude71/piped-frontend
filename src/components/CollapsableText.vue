@@ -4,13 +4,13 @@
         <span v-if="showFullText" class="wrap-anywhere" v-html="fullText()" />
         <!-- eslint-disable-next-line vue/no-v-html -->
         <span v-else v-html="collapsedText()" />
-        <span v-if="text.length > visibleLimit && !showFullText">...</span>
+        <span v-if="text.length > visibleLimit && !showFullText">…</span>
         <button
             v-if="text.length > visibleLimit"
-            class="block font-semibold whitespace-normal text-neutral-500 hover:underline"
+            class="mt-1 block cursor-pointer text-sm font-semibold whitespace-normal text-muted hover:text-gray-900 dark:hover:text-white"
             @click="showFullText = !showFullText"
         >
-            [{{ showFullText ? $t("actions.show_less") : $t("actions.show_more") }}]
+            {{ showFullText ? $t("actions.show_less") : $t("actions.show_more") }}
         </button>
     </div>
 </template>

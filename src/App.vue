@@ -290,23 +290,5 @@ onBeforeUnmount(() => {
     .dark hr {
         border-color: var(--color-dark-100);
     }
-
-    h1,
-    h2 {
-        margin: 0;
-        font-weight: 700;
-    }
-
-    h1 {
-        font-size: 2.125rem !important;
-        line-height: 1.15;
-        letter-spacing: -0.02em;
-    }
-
-    h2 {
-        font-size: 1.375rem !important;
-        line-height: 1.75rem;
-        letter-spacing: -0.01em;
-    }
 }
 </style>

@@ -1,53 +1,30 @@
 <template>
-    <h1 v-t="'titles.history'" class="my-2 mb-3 text-center font-bold" />
-
-    <div class="flex justify-between">
-        <div class="flex flex-col gap-2 md:flex-row md:items-center">
-            <button
-                v-t="'actions.clear_history'"
-                class="inline-block w-auto cursor-pointer rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white focus:shadow-red-400 focus:outline-2 focus:outline-red-500 max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-                @click="clearHistory"
-            />
-
-            <button
-                v-t="'actions.export_history'"
-                class="inline-block w-auto cursor-pointer rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white focus:shadow-red-400 focus:outline-2 focus:outline-red-500 max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-                @click="showExportModal = !showExportModal"
-            />
-            <button
-                v-t="'actions.import_history'"
-                class="inline-block w-auto cursor-pointer rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white focus:shadow-red-400 focus:outline-2 focus:outline-red-500 max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-                @click="showImportModal = !showImportModal"
-            />
-        </div>
-
-        <div class="flex items-center gap-1">
+    <div class="page-header">
+        <h1 v-t="'titles.history'" />
+        <div class="flex flex-wrap items-center gap-2">
             <SortingSelector by-key="watchedAt" @apply="order => videos.sort(order)" />
-        </div>
-
-        <div class="ml-4 flex items-center">
-            <UiCheckbox id="autoDelete" v-model="autoDeleteHistory" @change="onChange" />
-            <label v-t="'actions.delete_automatically'" class="ml-2" for="autoDelete" />
-            <select
-                v-model="autoDeleteDelayHours"
-                class="ml-3 h-8 rounded-md bg-gray-300 pl-3 text-gray-600 dark:bg-dark-400 dark:text-gray-400"
-                @change="onChange"
-            >
-                <option v-t="{ path: 'info.hours', args: { amount: '1' } }" value="1" />
-                <option v-t="{ path: 'info.hours', args: { amount: '3' } }" value="3" />
-                <option v-t="{ path: 'info.hours', args: { amount: '6' } }" value="6" />
-                <option v-t="{ path: 'info.hours', args: { amount: '12' } }" value="12" />
-                <option v-t="{ path: 'info.days', args: { amount: '1' } }" value="24" />
-                <option v-t="{ path: 'info.days', args: { amount: '3' } }" value="72" />
-                <option v-t="{ path: 'info.weeks', args: { amount: '1' } }" value="168" />
-                <option v-t="{ path: 'info.weeks', args: { amount: '3' } }" value="336" />
-                <option v-t="{ path: 'info.months', args: { amount: '1' } }" value="672" />
-                <option v-t="{ path: 'info.months', args: { amount: '2' } }" value="1344" />
-            </select>
+            <button v-t="'actions.export_history'" class="pill" @click="showExportModal = !showExportModal" />
+            <button v-t="'actions.import_history'" class="pill" @click="showImportModal = !showImportModal" />
+            <button v-t="'actions.clear_history'" class="pill" @click="clearHistory" />
         </div>
     </div>
 
-    <hr />
+    <div class="mx-2 mb-6 flex flex-wrap items-center gap-2 text-sm md:mx-0">
+        <UiCheckbox id="autoDelete" v-model="autoDeleteHistory" @change="onChange" />
+        <label v-t="'actions.delete_automatically'" for="autoDelete" />
+        <select v-model="autoDeleteDelayHours" class="ml-1 select-quiet" @change="onChange">
+            <option v-t="{ path: 'info.hours', args: { amount: '1' } }" value="1" />
+            <option v-t="{ path: 'info.hours', args: { amount: '3' } }" value="3" />
+            <option v-t="{ path: 'info.hours', args: { amount: '6' } }" value="6" />
+            <option v-t="{ path: 'info.hours', args: { amount: '12' } }" value="12" />
+            <option v-t="{ path: 'info.days', args: { amount: '1' } }" value="24" />
+            <option v-t="{ path: 'info.days', args: { amount: '3' } }" value="72" />
+            <option v-t="{ path: 'info.weeks', args: { amount: '1' } }" value="168" />
+            <option v-t="{ path: 'info.weeks', args: { amount: '3' } }" value="336" />
+            <option v-t="{ path: 'info.months', args: { amount: '1' } }" value="672" />
+            <option v-t="{ path: 'info.months', args: { amount: '2' } }" value="1344" />
+        </select>
+    </div>
 
     <div class="video-grid">
         <VideoItem v-for="video in videos" :key="video.url" :item="video" />

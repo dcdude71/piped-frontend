@@ -301,10 +301,10 @@
                     </button>
                     <div v-if="!showComments"></div>
                     <div v-else-if="!comments">
-                        <p v-t="'comment.loading'" class="mt-8 text-center"></p>
+                        <p v-t="'comment.loading'" class="mt-4 text-sm text-muted"></p>
                     </div>
                     <div v-else-if="comments.disabled">
-                        <p v-t="'comment.disabled'" class="mt-8 text-center"></p>
+                        <p v-t="'comment.disabled'" class="mt-4 text-sm text-muted"></p>
                     </div>
                     <div v-else ref="commentsEl">
                         <CommentItem

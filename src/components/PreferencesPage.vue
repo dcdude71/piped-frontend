@@ -1,9 +1,6 @@
 <template>
     <div class="flex">
-        <button
-            class="inline-flex items-center gap-1 rounded-sm bg-gray-300 px-3 py-2 text-gray-700 hover:bg-gray-500 hover:text-white focus:shadow-red-400 focus:outline-2 focus:outline-red-500 dark:bg-dark-400 dark:text-gray-300 dark:hover:bg-dark-300"
-            @click="$router.go(-1) || $router.push('/')"
-        >
+        <button class="mt-4 pill" @click="$router.go(-1) || $router.push('/')">
             <i-fa6-solid-chevron-left class="shrink-0" /><span v-t="'actions.back'" />
         </button>
     </div>
@@ -339,11 +336,7 @@
     </template>
     <div class="mx-[15vw] my-2 flex items-center justify-between odd:bg-gray-200 max-md:mx-[2vw] dark:odd:bg-dark-800">
         <span v-t="'titles.custom_instances'" class="w-max" />
-        <button
-            v-t="'actions.customize'"
-            class="inline-block w-auto cursor-pointer rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-            @click="showCustomInstancesModal = true"
-        />
+        <button v-t="'actions.customize'" class="pill" @click="showCustomInstancesModal = true" />
     </div>
     <br />
 
@@ -366,27 +359,14 @@
                     type="password"
                     @keyup.enter="deleteAccount"
                 />
-                <a
-                    v-t="'actions.delete_account'"
-                    class="inline-block w-auto cursor-pointer rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-                    @click="deleteAccount"
-                />
+                <a v-t="'actions.delete_account'" class="pill" @click="deleteAccount" />
             </div>
         </label>
         <div
             class="mx-[15vw] my-2 flex items-center justify-between odd:bg-gray-200 max-md:mx-[2vw] dark:odd:bg-dark-800"
         >
-            <a
-                v-t="'actions.logout'"
-                class="inline-block w-auto cursor-pointer rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-                @click="logout"
-            />
-            <a
-                v-t="'actions.invalidate_session'"
-                class="inline-block w-auto cursor-pointer rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-                style="margin-left: 0.5em"
-                @click="invalidateSession"
-            />
+            <a v-t="'actions.logout'" class="pill" @click="logout" />
+            <a v-t="'actions.invalidate_session'" class="pill" style="margin-left: 0.5em" @click="invalidateSession" />
         </div>
         <br />
     </div>
@@ -422,22 +402,9 @@
     <br />
     <p v-t="'info.preferences_note'" />
     <br />
-    <button
-        v-t="'actions.reset_preferences'"
-        class="inline-block w-auto cursor-pointer rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-        @click="showConfirmResetPrefsDialog = true"
-    />
-    <button
-        v-t="'actions.backup_preferences'"
-        class="mx-4 inline-block w-auto cursor-pointer rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-        @click="backupPreferences()"
-    />
-    <label
-        v-t="'actions.restore_preferences'"
-        for="fileSelector"
-        class="inline-block w-auto cursor-pointer rounded-sm bg-gray-300 py-2 text-gray-600 hover:bg-gray-500 hover:text-white max-md:px-2 md:px-4 dark:bg-dark-400 dark:text-gray-400 dark:hover:bg-dark-300"
-        @click="restorePreferences()"
-    />
+    <button v-t="'actions.reset_preferences'" class="pill" @click="showConfirmResetPrefsDialog = true" />
+    <button v-t="'actions.backup_preferences'" class="mx-4 pill" @click="backupPreferences()" />
+    <label v-t="'actions.restore_preferences'" for="fileSelector" class="pill" @click="restorePreferences()" />
     <input id="fileSelector" ref="fileSelectorEl" class="hidden" type="file" @change="restorePreferences()" />
     <ConfirmModal
         v-if="showConfirmResetPrefsDialog"

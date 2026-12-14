@@ -1,7 +1,7 @@
 <template>
-    <h1 v-t="'titles.trending'" class="my-4 text-center font-bold" />
-
-    <hr />
+    <div class="page-header">
+        <h1 v-t="'titles.trending'" />
+    </div>
 
     <LoadingIndicatorPage :show-content="videos.length != 0" class="video-grid">
         <VideoItem v-for="video in videos" :key="video.url" :item="video" height="118" width="210" />
