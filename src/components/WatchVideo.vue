@@ -252,16 +252,6 @@
                 <section v-if="isMobile" class="mt-6">
                     <div class="mb-3 flex items-center justify-between">
                         <h2 class="text-lg! font-semibold">{{ $t("video.up_next", "Up next") }}</h2>
-                        <button
-                            v-if="showRecs"
-                            class="pill px-3! py-1.5! text-xs!"
-                            :aria-expanded="showRecs"
-                            @click="showRecs = !showRecs"
-                        >
-                            <i-fa6-solid-chevron-up v-if="showRecs" class="size-3" />
-                            <i-fa6-solid-chevron-down v-else class="size-3" />
-                            <span v-t="`actions.${showRecs ? 'minimize_recommendations' : 'show_recommendations'}`" />
-                        </button>
                     </div>
                     <div class="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
                         <label class="inline-flex items-center gap-2">
@@ -283,12 +273,14 @@
                         </label>
                     </div>
                     <button
-                        v-if="!showRecs && relatedVideos.length > 0"
-                        class="pill w-full py-3! text-sm!"
-                        @click="showRecs = true"
+                        v-if="relatedVideos.length > 0"
+                        class="mb-3 pill w-full py-3! text-sm!"
+                        :aria-expanded="showRecs"
+                        @click="showRecs = !showRecs"
                     >
-                        <i-fa6-solid-chevron-down class="size-3" />
-                        <span v-t="'actions.show_recommendations'" />
+                        <i-fa6-solid-chevron-up v-if="showRecs" class="size-3" />
+                        <i-fa6-solid-chevron-down v-else class="size-3" />
+                        <span v-t="`actions.${showRecs ? 'minimize_recommendations' : 'show_recommendations'}`" />
                         <span class="text-muted" v-text="`(${relatedVideos.length})`" />
                     </button>
                     <div v-show="showRecs" class="flex flex-col gap-3">
@@ -350,16 +342,6 @@
                 />
                 <div class="mb-3 flex items-center justify-between">
                     <h2 class="text-lg! font-semibold">{{ $t("video.up_next", "Up next") }}</h2>
-                    <button
-                        v-if="showRecs"
-                        class="pill px-3! py-1.5! text-xs!"
-                        :aria-expanded="showRecs"
-                        @click="showRecs = !showRecs"
-                    >
-                        <i-fa6-solid-chevron-up v-if="showRecs" class="size-3" />
-                        <i-fa6-solid-chevron-down v-else class="size-3" />
-                        <span v-t="`actions.${showRecs ? 'minimize_recommendations' : 'show_recommendations'}`" />
-                    </button>
                 </div>
                 <div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
                     <label class="inline-flex items-center gap-2">
@@ -381,12 +363,14 @@
                     </label>
                 </div>
                 <button
-                    v-if="!showRecs && relatedVideos.length > 0"
-                    class="pill w-full py-3! text-sm!"
-                    @click="showRecs = true"
+                    v-if="relatedVideos.length > 0"
+                    class="mb-3 pill w-full py-3! text-sm!"
+                    :aria-expanded="showRecs"
+                    @click="showRecs = !showRecs"
                 >
-                    <i-fa6-solid-chevron-down class="size-3" />
-                    <span v-t="'actions.show_recommendations'" />
+                    <i-fa6-solid-chevron-up v-if="showRecs" class="size-3" />
+                    <i-fa6-solid-chevron-down v-else class="size-3" />
+                    <span v-t="`actions.${showRecs ? 'minimize_recommendations' : 'show_recommendations'}`" />
                     <span class="text-muted" v-text="`(${relatedVideos.length})`" />
                 </button>
                 <div v-show="showRecs" class="flex flex-col gap-3">
