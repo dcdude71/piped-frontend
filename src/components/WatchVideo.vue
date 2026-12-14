@@ -250,13 +250,15 @@
                             >
                         </div>
                     </template>
-                    <div class="mt-3 flex flex-wrap items-center gap-4">
-                        <button
-                            v-t="`actions.${showDesc ? 'minimize_description' : 'show_description'}`"
-                            class="cursor-pointer font-semibold hover:underline"
-                            @click="showDesc = !showDesc"
-                        />
-                    </div>
+                    <button
+                        class="mt-3 pill w-full py-3! text-sm!"
+                        :aria-expanded="showDesc"
+                        @click="showDesc = !showDesc"
+                    >
+                        <i-fa6-solid-chevron-up v-if="showDesc" class="size-3" />
+                        <i-fa6-solid-chevron-down v-else class="size-3" />
+                        <span v-t="`actions.${showDesc ? 'minimize_description' : 'show_description'}`" />
+                    </button>
                 </div>
 
                 <!-- Up next on phones and narrow windows (beside the video on wide ones) -->
