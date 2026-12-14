@@ -613,12 +613,7 @@ async function loadVideo() {
     if (props.video.livestream) {
         uri = props.video.hls;
         mime = "application/x-mpegURL";
-    } else if (
-        props.video.audioStreams.length > 0 &&
-        !lbry &&
-        MseSupport &&
-        !getPreferenceBoolean("preferHls", true)
-    ) {
+    } else if (props.video.audioStreams.length > 0 && !lbry && MseSupport && !getPreferenceBoolean("preferHls", true)) {
         if (!props.video.dash) {
             const dash = (await import("../utils/DashUtils.js")).generate_dash_file_from_formats(
                 streams,
