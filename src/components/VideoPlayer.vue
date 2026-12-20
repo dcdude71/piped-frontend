@@ -494,6 +494,8 @@ async function setPlayerAttrs(localPlayer, el, uri, mime, shaka) {
         });
     }
 
+    if (mime === "application/x-mpegURL") fallBackToDashIfStuck(el, uri, startTime);
+
     playerInstance
         .load(uri, null, mime)
         .then(async () => {
@@ -589,6 +591,37 @@ async function setPlayerAttrs(localPlayer, el, uri, mime, shaka) {
     });
 }
 
+async function dashSource(streams) {
+    if (!props.video.dash) {
+        const dash = (await import("../utils/DashUtils.js")).generate_dash_file_from_formats(
+            streams,
+            props.video.duration,
+        );
+        return "data:application/dash+xml;charset=utf-8;base64," + btoa(dash);
+    }
+    const url = new URL(props.video.dash);
+    url.searchParams.set("rewrite", false);
+    return url.toString();
+}
+
+// HLS from YouTube sometimes never starts (the audio stalls in the player):
+// when nothing has played after a few seconds, load the same video with DASH.
+function fallBackToDashIfStuck(el, uri, startTime) {
+    if (props.video.livestream || props.video.audioStreams.length == 0) return;
+    setTimeout(async () => {
+        if (destroying.value || !playerInstance || playerInstance.getAssetUri() !== uri) return;
+        if (el.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA || el.currentTime > startTime + 0.5) return;
+        console.warn("HLS did not start, switching to DASH");
+        const streams = [...props.video.audioStreams, ...props.video.videoStreams];
+        try {
+            await playerInstance.load(await dashSource(streams), null, "application/dash+xml");
+            if (startTime > 0) el.currentTime = startTime;
+        } catch (e) {
+            console.error("DASH fallback failed", e);
+        }
+    }, 8000);
+}
+
 async function loadVideo() {
     initialSeekComplete.value = false;
 
@@ -616,18 +649,7 @@ async function loadVideo() {
         uri = props.video.hls;
         mime = "application/x-mpegURL";
     } else if (props.video.audioStreams.length > 0 && !lbry && MseSupport && !getPreferenceBoolean("preferHls", true)) {
-        if (!props.video.dash) {
-            const dash = (await import("../utils/DashUtils.js")).generate_dash_file_from_formats(
-                streams,
-                props.video.duration,
-            );
-
-            uri = "data:application/dash+xml;charset=utf-8;base64," + btoa(dash);
-        } else {
-            const url = new URL(props.video.dash);
-            url.searchParams.set("rewrite", false);
-            uri = url.toString();
-        }
+        uri = await dashSource(streams);
         mime = "application/dash+xml";
     } else if (lbry) {
         uri = lbry.url;
