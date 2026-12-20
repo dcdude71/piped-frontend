@@ -88,6 +88,11 @@ const routes = [
         component: () => import("../components/SubscriptionsPage.vue"),
     },
     {
+        path: "/themes",
+        name: "Themes",
+        component: () => import("../components/ThemesPage.vue"),
+    },
+    {
         path: "/history",
         name: "Watch History",
         component: () => import("../components/HistoryPage.vue"),

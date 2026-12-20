@@ -15,6 +15,10 @@
             <i-fa6-solid-fire class="w-5" />
             <span v-t="'titles.trending'" />
         </router-link>
+        <router-link v-if="loggedIn" to="/themes" :class="linkClass" active-class="side-active">
+            <i-fa6-solid-compass class="w-5" />
+            <span>{{ $t("titles.themes", "Themes") }}</span>
+        </router-link>
 
         <div :class="headingClass">{{ $t("titles.library", "Library") }}</div>
         <router-link to="/playlists" :class="linkClass" active-class="side-active">
