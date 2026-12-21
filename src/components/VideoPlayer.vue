@@ -648,7 +648,12 @@ async function loadVideo() {
     if (props.video.livestream) {
         uri = props.video.hls;
         mime = "application/x-mpegURL";
-    } else if (props.video.audioStreams.length > 0 && !lbry && MseSupport && !getPreferenceBoolean("preferHls", true)) {
+    } else if (
+        props.video.audioStreams.length > 0 &&
+        !lbry &&
+        MseSupport &&
+        !getPreferenceBoolean("preferHls", false)
+    ) {
         uri = await dashSource(streams);
         mime = "application/dash+xml";
     } else if (lbry) {
@@ -674,7 +679,7 @@ async function loadVideo() {
             return response.headers.get("Content-Type");
         });
         mime = contentType;
-    } else if (props.video.dash && !getPreferenceBoolean("preferHls", true)) {
+    } else if (props.video.dash && !getPreferenceBoolean("preferHls", false)) {
         uri = props.video.dash;
         mime = "application/dash+xml";
     } else if (props.video.hls) {
